@@ -68,7 +68,7 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
   - [x] Prova: Google attivo (stesso client OAuth di Corsi, nel progetto Google Cloud `gestionale-corsi-arbitri`, con il ritorno `https://ifvtcfjwvqkmicyoyylv.supabase.co/auth/v1/callback` aggiunto). SMTP nel pannello Supabase non serve: anche Corsi in produzione lo ha spento, perché manda le email da sé. I testi delle email si copiano nel Task 5.
   - Produzione: **solo il giorno del passaggio di Corsi** (cambiare ora il Site URL bloccherebbe l'accesso di oggi).
 - [ ] **Step 7 — Segreti:** rimandati al Task 8: `SYNC_SECRET_RISULTATI` e `SYNC_SECRET_QUIZ` si generano e si salvano direttamente su Vercel (tipo sensitive, distinti per Preview e Production), senza passare in chiaro.
-- [ ] **Step 8 — Misure:** tempo di consegna di 5 codici verso caselle `@federugby.it` (Riccardo). iPhone per le prove: disponibile (Riccardo, 1/12). Fatto: `referto.crarbitrirugbyveneto.eu` risponde e mostra il Referto (GitHub Pages); il dominio principale prima di oggi non mostrava nessun sito.
+- [x] **Step 8 — Misure:** 5 codici chiesti dalla pagina di accesso di Corsi verso una casella `@federugby.it` (1/12, ore 22:09, 22:10, 23:24, 23:25, 23:26): tutti arrivati nello stesso minuto dell'invio, quindi meno di un minuto di attesa. Il server impiega qualche secondo (5-8) a spedire. I ritardi di 10-30 ore riguardavano Gmail, non le caselle federali. iPhone per le prove: disponibile (Riccardo, 1/12). Fatto: `referto.crarbitrirugbyveneto.eu` risponde e mostra il Referto (GitHub Pages); il dominio principale prima di oggi non mostrava nessun sito.
 
 ---
 
