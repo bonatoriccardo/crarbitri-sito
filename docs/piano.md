@@ -171,6 +171,8 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 - [ ] **Step 4:** test, typecheck, build in entrambi i repo. Prova in prova: da `corsi.prova…/area` → sito → codice → di nuovo in `corsi.prova…/area`; poi apertura di `quiz.prova…` senza chiedere un nuovo codice; poi, dopo un'ora (pass scaduto, sessione rinnovabile), riapertura senza nuovo codice. Lo stesso con Google.
 - [ ] **Step 5: Commit** (sito) `feat: pagina di accesso unica`; (Corsi) `feat: accesso dal sito del comitato`.
 
+**Stato (2/12, notte):** codice fatto e rivisto (sito e Corsi PR #17); Step 4, la prova dal vivo, non ancora. Scelte: `/accedi` del sito usa `getUser()` e non `getClaims()` (evita rimbalzi infiniti se una sessione è revocata); le API di accesso accettano solo JSON; in Corsi restano `/auth/entra` e `/auth/conferma` per le email già spedite e per iscrizioni e attività; `SITO_URL` è obbligatoria in Corsi, quindi va impostata in produzione prima di unire la PR #17, e la PR si unisce solo con Corsi già su `corsi.crarbitrirugbyveneto.eu`. Su Vercel (solo Preview): sito con URL e chiave pubblica di `crarbitri-prova`, `SITO_URL`, `NEXT_PUBLIC_COOKIE_DOMAIN`; Corsi con `SITO_URL` e `NEXT_PUBLIC_COOKIE_DOMAIN`; domini `prova.` (sito) e `corsi.prova.` (Corsi) collegati alla branch `claude/project-thread-oircss`. Mancano, da inserire da Riccardo nel Preview del sito: `SUPABASE_SECRET_KEY` di prova, `SMTP_USER`, `SMTP_PASSWORD` (ed eventualmente `EMAIL_MITTENTE`, `SMTP_HOST`, `SMTP_PORT`). Da decidere: codice valido 24 ore in prova contro le 48 promesse nell'email; la risposta di accesso rivela se un'email ha già un account (come oggi in Corsi).
+
 ---
 
 ## Task 6: Sito — le mie app, informativa

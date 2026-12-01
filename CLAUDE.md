@@ -50,7 +50,8 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Task 1 fatto sulla prova (1° dicembre 2026): elenco unico nel database di Corsi, hook del pass attivo su crarbitri-prova; Corsi PR #17 da unire solo al passaggio in produzione.
 - Task 2 e 3 fatti sulla prova (1° dicembre 2026): regole dell'elenco e schermata Persone con invio alle app (interruttori spenti). Stessa PR #17 di Corsi.
 - Task 4 fatto (1° dicembre 2026): struttura del sito con sessione condivisa e ritorno sicuro.
-- Prossimo passo: Task 5 (pagina di accesso unica).
+- Task 5 (2 dicembre 2026, notte): codice della pagina di accesso unica fatto e rivisto; manca la prova dal vivo, che aspetta le chiavi del sito di prova su Vercel.
+- Prossimo passo: Task 6 (le mie app, informativa).
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
 ## File del progetto
