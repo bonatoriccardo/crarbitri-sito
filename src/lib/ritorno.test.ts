@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ritornoSicuro } from "./ritorno.ts";
 
 const SITO = "https://crarbitrirugbyveneto.eu";
-const RADICE = "https://crarbitrirugbyveneto.eu/";
+const RADICE = "https://crarbitrirugbyveneto.eu/area";
 
 for (const ok of [
   "https://quiz.crarbitrirugbyveneto.eu/quiz/12",
@@ -57,6 +57,6 @@ test("sito di prova: sottodominio ammesso", () => {
 test("sito di prova: la produzione non è ammessa", () => {
   assert.equal(
     ritornoSicuro("https://quiz.crarbitrirugbyveneto.eu/", "https://prova.crarbitrirugbyveneto.eu"),
-    "https://prova.crarbitrirugbyveneto.eu/",
+    "https://prova.crarbitrirugbyveneto.eu/area",
   );
 });

@@ -182,11 +182,13 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 **Interfaces:**
 - Produces: `appPerAccesso(accesso: "aspirante" | "arbitro" | "collaboratore" | "non_attivo" | null): { nome: string; url: string; descrizione: string }[]` (URL da `RISULTATI_URL`, `QUIZ_URL`, `CORSI_URL`, `REFERTO_URL`).
 
-- [ ] **Step 1: Test:** `arbitro` → Risultati, Quiz, Referto, Corsi; `collaboratore` → Risultati, Quiz, Corsi; `aspirante` → Corsi; `non_attivo`, `null` → `[]`.
-- [ ] **Step 2:** `npm test` → fallisce.
-- [ ] **Step 3:** implementare. `/area`: nome e app da `getClaims()`; elenco vuoto → parte pubblica e "Il tuo account non ha app riservate: se pensi sia un errore scrivi a …". `/privacy`: testo unico che unisce le informative di Quiz e Corsi, da approvare da Riccardo.
-- [ ] **Step 4:** test, typecheck, build.
-- [ ] **Step 5: Commit** `feat: le mie app e informativa`.
+- [x] **Step 1: Test:** `arbitro` → Risultati, Quiz, Referto, Corsi; `collaboratore` → Risultati, Quiz, Corsi; `aspirante` → Corsi; `non_attivo`, `null` → `[]`.
+- [x] **Step 2:** `npm test` → fallisce.
+- [x] **Step 3:** implementare. `/area`: nome e app da `getClaims()`; elenco vuoto → parte pubblica e "Il tuo account non ha app riservate: se pensi sia un errore scrivi a …". `/privacy`: testo unico che unisce le informative di Quiz e Corsi, da approvare da Riccardo.
+- [x] **Step 4:** test, typecheck, build.
+- [x] **Step 5: Commit** `feat: le mie app e informativa`.
+
+**Stato (2/12):** fatto; test 50/50, typecheck e build ok con valori finti. Scelte: indirizzi delle app da `RISULTATI_URL`, `QUIZ_URL`, `CORSI_URL`, `REFERTO_URL` (opzionali: un'app senza indirizzo non compare); contatto in `CONTATTO_EMAIL` (opzionale: Corsi tiene il referente nel database, non in una variabile); il ritorno predefinito dopo l'accesso è ora `/area` (`ritornoSicuro`). L'informativa è una bozza con banner e una sezione segnaposto per Quiz. Non verificato: accesso vero e dati del pass in `/area`, grafica nel browser.
 
 ---
 

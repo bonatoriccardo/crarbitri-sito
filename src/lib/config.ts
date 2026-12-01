@@ -27,6 +27,13 @@ const schemaServer = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   SUPABASE_SECRET_KEY: z.string().min(1),
   SITO_URL: z.string().url(),
+  // Indirizzi delle app: un'app senza indirizzo non compare in «le mie app».
+  RISULTATI_URL: z.string().url().optional(),
+  QUIZ_URL: z.string().url().optional(),
+  CORSI_URL: z.string().url().optional(),
+  REFERTO_URL: z.string().url().optional(),
+  // A chi scrivere se l'account non ha app o per i dati personali.
+  CONTATTO_EMAIL: z.string().email().optional(),
   SMTP_USER: z.string().email(),
   SMTP_PASSWORD: z.string().min(1),
   // Indirizzo da cui la posta risulta spedita, se diverso da SMTP_USER

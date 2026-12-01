@@ -1,0 +1,138 @@
+import { Avviso } from "@/componenti/avviso";
+import { configServer } from "@/lib/config";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Informativa privacy" };
+
+const DPO = "dpo@federugby.it";
+
+// Adattata da quella di Corsi. Non rivista da un legale: va approvata da Riccardo
+// e allineata con il responsabile della protezione dei dati della FIR.
+export default function Privacy() {
+  const contatto = configServer().CONTATTO_EMAIL;
+  const sezioni: { titolo: string; testo: string[] }[] = [
+    {
+      titolo: "Chi tratta i tuoi dati",
+      testo: [
+        "Titolare del trattamento è la Federazione Italiana Rugby — Comitato Regionale Arbitri Veneto. " +
+          `Il responsabile della protezione dei dati della Federazione è raggiungibile all'indirizzo ${DPO}.`,
+        "Questo sito offre un solo accesso per tutte le app del Comitato: Risultati, Quiz, Referto e Corsi. " +
+          "Con lo stesso account, e lo stesso elenco di persone, ogni app mostra a ciascuno solo ciò che gli spetta.",
+      ],
+    },
+    {
+      titolo: "Un solo account per tutte le app",
+      testo: [
+        "Entri con la tua email (ti mandiamo un codice da digitare) oppure con Google. Il Comitato tiene un unico " +
+          "elenco delle persone: nome, cognome, email, sezione e il tipo di accesso (aspirante, arbitro, collaboratore, " +
+          "non attivo). Il tipo di accesso lo decide l'amministratore del Comitato e stabilisce quali app vedi.",
+        "Ogni app conserva poi i propri dati (designazioni e risultati, esiti dei quiz, iscrizioni ai corsi), " +
+          "trattati secondo le sezioni qui sotto.",
+      ],
+    },
+    {
+      titolo: "Quali dati raccogliamo",
+      testo: [
+        "Dati anagrafici e di contatto: nome, cognome, email, sezione di appartenenza e, per i corsi, codice fiscale, " +
+          "luogo e data di nascita, cittadinanza, residenza e telefono: gli stessi del tesseramento federale.",
+        "Per i corsi: il certificato medico sportivo con la sua scadenza (dato sulla salute), il certificato del corso " +
+          "World Rugby sulle commozioni cerebrali, l'autocertificazione di assenza di condanne penali e, per i minorenni, " +
+          "i dati del genitore o tutore che presta il consenso.",
+        "Dati tecnici: data, ora e indirizzo di rete dei consensi prestati e degli accessi, per poterli dimostrare e per sicurezza.",
+      ],
+    },
+    {
+      titolo: "Perché li trattiamo e su quale base",
+      testo: [
+        "Per farti entrare nelle app, riconoscerti e mostrarti quelle a cui hai diritto, per gestire designazioni, " +
+          "quiz e iscrizioni ai corsi e trasmettere alla Federazione la documentazione del tesseramento: è l'esecuzione " +
+          "del rapporto associativo e degli obblighi che ne derivano.",
+        "Per i dati sanitari e per l'autocertificazione penale la base è il consenso esplicito che presti, insieme " +
+          "agli obblighi dei regolamenti federali e della tutela dei minori nello sport. Il consenso ti viene chiesto " +
+          "separatamente, solo dove serve; quelli facoltativi puoi rifiutarli senza conseguenze.",
+        "Per inviarti le comunicazioni di servizio (codici di accesso, conferme, convocazioni) non serve consenso: " +
+          "sono la finalità del servizio che usi.",
+      ],
+    },
+    {
+      titolo: "Dove stanno e chi può vederli",
+      testo: [
+        "Gli account e l'elenco delle persone sono su server nell'Unione Europea (Germania). Le app tengono i loro dati " +
+          "nei propri archivi, anch'essi in Europa, e ricevono dall'elenco solo ciò che serve a funzionare.",
+        "Possono vederli solo le persone del Comitato incaricate di gestire ciascuna app, secondo il loro ruolo. I dati " +
+          "necessari al tesseramento vanno alla Federazione Italiana Rugby. Non sono comunicati ad altri né diffusi.",
+      ],
+    },
+    {
+      titolo: "Chi tratta i dati per nostro conto",
+      testo: [
+        "Ci appoggiamo a fornitori tecnici nominati responsabili del trattamento: il servizio di banca dati e archivio " +
+          "(Supabase, server in Germania), il servizio che ospita il sito e le app (Vercel, esecuzione in Europa) e, per " +
+          "alcune app, Neon (banca dati). Non usano i dati per scopi propri e sono vincolati da un accordo sul trattamento.",
+        "Le email partono dalla casella di posta federale.",
+      ],
+    },
+    {
+      titolo: "Per quanto tempo li conserviamo",
+      testo: [
+        "L'account e la scheda nell'elenco restano finché fai parte del Comitato o di un corso; se non sei più attivo " +
+          "l'accesso alle app viene chiuso, e i dati restano per il tempo previsto dai regolamenti federali.",
+        "I file di certificati medici e autocertificazione penale si cancellano alla scadenza del documento o dopo il " +
+          "periodo previsto dalla conclusione del corso, quale arriva prima; resta solo la traccia amministrativa.",
+      ],
+    },
+    {
+      titolo: "I tuoi diritti",
+      testo: [
+        "Puoi chiedere accesso ai tuoi dati, rettifica, cancellazione, limitazione od opposizione al trattamento e " +
+          "copia (artt. 15 e seguenti del Regolamento UE 2016/679), nei limiti in cui la conservazione sia imposta " +
+          "dai regolamenti federali. Puoi revocare in qualsiasi momento i consensi facoltativi.",
+        `Per esercitarli scrivi ${contatto ? `a ${contatto}` : "al Comitato"} oppure al responsabile della protezione dei dati (${DPO}).`,
+        "Se ritieni che il trattamento violi il Regolamento puoi proporre reclamo al Garante per la protezione dei " +
+          "dati personali (art. 77) o rivolgerti all'autorità giudiziaria (art. 79).",
+      ],
+    },
+    {
+      titolo: "Cookie",
+      testo: [
+        "Usiamo un solo cookie tecnico: quello di sessione, che ti tiene collegato dopo l'accesso. Vale su tutto il " +
+          "dominio crarbitrirugbyveneto.eu, così entri nelle app senza reinserire il codice, e viene cancellato quando " +
+          "premi «Esci». Non usiamo cookie di profilazione, statistiche o pubblicità: nessun banner da accettare.",
+      ],
+    },
+    {
+      titolo: "Da integrare con l'informativa di Quiz",
+      testo: [
+        "[Segnaposto] Qui va il testo dell'informativa di Quiz (dati dei tentativi, risultati, statistiche per sezione), " +
+          "che non è ancora stato unito a questo.",
+      ],
+    },
+  ];
+
+  return (
+    <article className="mx-auto max-w-2xl px-4 py-12">
+      <Avviso tono="attenzione" titolo="Bozza da approvare">
+        Questo testo non è ancora stato approvato dal Comitato né rivisto da un legale.
+      </Avviso>
+      <span aria-hidden="true" className="mt-8 block h-1 w-10 rounded-full bg-oro" />
+      <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">
+        Informativa sul trattamento dei dati
+      </h1>
+      <div className="mt-10 space-y-10">
+        {sezioni.map((s) => (
+          <section key={s.titolo}>
+            <h2 className="font-titoli text-2xl font-bold uppercase text-blu-scuro">{s.titolo}</h2>
+            <div className="mt-3 space-y-3 leading-relaxed text-zinc-700">
+              {s.testo.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <p className="mt-14 border-t border-zinc-200 pt-4 text-sm">
+        <a className="underline" href="/">Torna alla home</a>
+      </p>
+    </article>
+  );
+}

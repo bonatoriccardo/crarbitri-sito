@@ -3,12 +3,12 @@
  *
  * Il ritorno arriva dall'indirizzo, quindi chiunque può scriverlo: ammesso
  * solo https sul dominio del sito o un suo sottodominio, altrimenti si torna
- * alla home. Senza questo filtro il nostro accesso servirebbe a mandare le
+ * alla pagina «le mie app». Senza questo filtro il nostro accesso servirebbe a mandare le
  * persone su siti altrui con un link che sembra nostro.
  */
 export function ritornoSicuro(valore: string | null, sitoUrl: string): string {
   const radice = new URL(sitoUrl);
-  const casa = `${radice.origin}/`;
+  const casa = `${radice.origin}/area`;
   if (!valore) return casa;
   try {
     const url = new URL(valore);

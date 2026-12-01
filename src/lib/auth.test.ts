@@ -48,11 +48,11 @@ test("il link punta a /auth/entra sul sito, con destinazione ammessa", async () 
   assert.equal(r.codice, "12345678");
 });
 
-test("destinazione esterna: si torna alla home del sito", async () => {
+test("destinazione esterna: si torna a «le mie app»", async () => {
   const { admin } = adminFinto();
   for (const d of ["https://evil.example/", "//evil.example", undefined]) {
     const r = await generaLinkAccesso("a@b.it", d, admin);
-    assert.equal(new URL(r.url).searchParams.get("destinazione"), "https://crarbitrirugbyveneto.eu/");
+    assert.equal(new URL(r.url).searchParams.get("destinazione"), "https://crarbitrirugbyveneto.eu/area");
   }
 });
 
