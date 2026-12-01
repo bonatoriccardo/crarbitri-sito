@@ -54,7 +54,7 @@ Nessun codice. Ogni voce si spunta quando è verificata.
 
 - [ ] **Step 1 — Copie Neon:** consenso a cancellare i backup archiviati di Risultati di inizio novembre (almeno 4). Verifica: ≤ 6 branch in `twilight-lake-34200696`. Creare una sola branch `prova-login-unico` per Risultati e una per Quiz.
 - [ ] **Step 2 — Supabase:** esportare i dati di `gestionale-quiz-regolamento` (dopo 90 giorni di pausa non si ripristina più dal pannello), poi metterlo in pausa; creare il progetto `crarbitri-prova` (eu-central-1) e applicargli le migrazioni di Corsi.
-- [ ] **Step 3 — Repository e Vercel:** repository privato `bonatoriccardo/crarbitri-sito` e progetto Vercel collegato.
+- [ ] **Step 3 — Repository e Vercel:** repository privato `bonatoriccardo/crarbitri-sito` (fatto il 1° dicembre 2026) e progetto Vercel collegato.
 - [ ] **Step 4 — Separare prova e produzione:** in Corsi, Quiz, Risultati e sito, ogni variabile ha valori distinti per Preview e Production (Corsi oggi le copia uguali: `scripts/configura-vercel.sh:30`). In Risultati, verifica scritta che la `DATABASE_URL` di Preview punti alla branch di prova (il build lancia `migra:deploy`).
 - [ ] **Step 5 — DNS su Aruba:** `@`, `www`, `corsi`, `prova`, `corsi.prova`, `quiz.prova`, `risultati.prova`, `referto.prova` verso Vercel. Verifica: "verified" su ogni progetto.
 - [ ] **Step 6 — Pannello Supabase** (prova e produzione): Site URL = `SITO_URL`; Redirect URLs = solo i callback esatti (Global Constraints); Google attivo; `mailer_otp_exp` = 48 ore (`DURATA_LINK` in Corsi).
