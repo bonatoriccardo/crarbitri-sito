@@ -44,7 +44,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Quiz: la SOP in architecture/ si aggiorna prima del codice.
 
 ## A che punto siamo
-- Progetto e piano approvati nel contenuto, dopo una revisione esterna che ha portato 13 correzioni (vedi file allegati). Stima: circa 14 giorni di lavoro.
+- Progetto e piano approvati nel contenuto, dopo una revisione esterna che ha portato 13 correzioni (vedi docs/progetto.md, §14). Stima: circa 14 giorni di lavoro.
 - Fatto: repository bonatoriccardo/crarbitri-sito creato (passo 0, punto 3), con progetto, piano e queste istruzioni.
 - Prossimo passo: il resto del passo 0 del piano (copie Neon, pausa del vecchio gestionale, separazione prova/produzione, progetto Vercel del sito, DNS, pannello Supabase, segreti, misura dei tempi delle email).
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
