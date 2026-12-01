@@ -151,6 +151,8 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 - [x] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
 - [x] **Step 5: Commit** `feat: sito — struttura, sessione condivisa, ritorno sicuro`.
 
+**Stato (1/12):** fatto e rivisto. Il dominio del cookie si chiama `NEXT_PUBLIC_COOKIE_DOMAIN` (il browser deve leggerlo; Corsi userà lo stesso nome). Con il dominio di prova impostato, l'accesso funziona solo su `prova.crarbitrirugbyveneto.eu`, non sugli indirizzi `*.vercel.app`. Da ricordare al Task 12: il cookie arriva a ogni sottodominio, quindi il record `referto` va spostato su Vercel o tolto appena lascia GitHub Pages. Non verificato: grafica nel browser, rinnovo reale della sessione.
+
 ---
 
 ## Task 5: Sito — pagina di accesso unica
