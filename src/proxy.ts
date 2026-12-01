@@ -10,7 +10,8 @@ import { createServerClient } from "@supabase/ssr";
 function politicaContenuti(contrassegno: string, urlSupabase: string) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${contrassegno}' 'strict-dynamic'`,
+    // In sviluppo React usa eval per i messaggi d'errore (guida CSP di Next).
+    `script-src 'self' 'nonce-${contrassegno}' 'strict-dynamic'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
     // React usa gli stili in linea per gli attributi `style`.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",

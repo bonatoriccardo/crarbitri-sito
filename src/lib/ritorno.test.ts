@@ -21,9 +21,33 @@ for (const no of [
   "https://evilcrarbitrirugbyveneto.eu",
   "http://quiz.crarbitrirugbyveneto.eu",
   "javascript:alert(1)",
+  // Trucchi di scrittura: conta il dominio che il browser apre davvero.
+  "https://crarbitrirugbyveneto.eu@evil.example",
+  "https://quiz.crarbitrirugbyveneto.eu:443@evil.example/",
+  "https://evil.example\\@crarbitrirugbyveneto.eu",
+  "https:\\\\evil.example",
+  "/\\evil.example",
+  "https:evil.example",
+  "https://evil.example#.crarbitrirugbyveneto.eu",
+  "https://evil.example?.crarbitrirugbyveneto.eu",
+  " https://evil.example",
+  "https://quiz.crarbitrirugbyveneto.eu\n.evil.example",
+  "https://quiz.crarbitrirugbyveneto.eu%2eevil.example",
+  "https://quiz.crarbitrirugbyveneto.eu\u3002evil.example",
+  "https://crarbitrirugbyvenet\u043e.eu",
+  "https://quiz.crarbitrirugbyveneto.eu./",
+  "/area",
+  "data:text/html,<script>alert(1)</script>",
 ]) {
   test(`rifiutato: ${no}`, () => assert.equal(ritornoSicuro(no, SITO), RADICE));
 }
+
+test("maiuscole e porta: stesso dominio, ammesso", () => {
+  assert.equal(
+    ritornoSicuro("https://QUIZ.CrArbitriRugbyVeneto.EU:8443/x", SITO),
+    "https://quiz.crarbitrirugbyveneto.eu:8443/x",
+  );
+});
 
 test("sito di prova: sottodominio ammesso", () => {
   const url = "https://quiz.prova.crarbitrirugbyveneto.eu/";

@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Lingua: italiano in interfaccia, email, commenti e commit (Quiz: chiavi in inglese, testi in italiano).
-- `COOKIE_DOMAIN` = `.crarbitrirugbyveneto.eu` (produzione) / `.prova.crarbitrirugbyveneto.eu` (prova). `SITO_URL` = `https://crarbitrirugbyveneto.eu` / `https://prova.crarbitrirugbyveneto.eu`. Mai valori scritti nel codice.
+- `NEXT_PUBLIC_COOKIE_DOMAIN` (letto anche dal browser, per questo il prefisso) = `.crarbitrirugbyveneto.eu` (produzione) / `.prova.crarbitrirugbyveneto.eu` (prova). `SITO_URL` = `https://crarbitrirugbyveneto.eu` / `https://prova.crarbitrirugbyveneto.eu`. Mai valori scritti nel codice.
 - **Prova e produzione separate:** ogni variabile ha un valore diverso per Preview e Production in tutti i progetti Vercel; nessun deploy di prova parla con Supabase o Neon di produzione.
 - Accesso: `${SITO_URL}/accedi?ritorno=<url assoluto codificato>`. Se la sessione è valida o rinnovabile, `/accedi` rimanda subito al ritorno senza mostrare il modulo. Ritorno ammesso solo `https://` su `crarbitrirugbyveneto.eu` o suoi sottodomini; altrimenti `${SITO_URL}/`.
 - Uscita: `POST ${SITO_URL}/esci`, `signOut({ scope: "local" })` (solo quel dispositivo).
@@ -143,7 +143,7 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 **Files (repo `crarbitri-sito`):** `package.json`, `next.config.ts`, `tsconfig.json`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/lib/supabase/{server,client,admin}.ts` (da Corsi), `src/lib/config.ts`, `src/lib/ritorno.ts`, `.test.ts`, `src/proxy.ts` (rinnovo sessione + politica dei contenuti come Corsi)
 
 **Interfaces:**
-- Produces: `ritornoSicuro(valore: string | null, sitoUrl: string): string`; client Supabase con `cookieOptions: { domain: process.env.COOKIE_DOMAIN }`.
+- Produces: `ritornoSicuro(valore: string | null, sitoUrl: string): string`; client Supabase con `cookieOptions: { domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN }`.
 
 - [x] **Step 1: Test** (`node --test`), `sitoUrl = "https://crarbitrirugbyveneto.eu"`: `"https://quiz.crarbitrirugbyveneto.eu/quiz/12"` e `"https://crarbitrirugbyveneto.eu/area"` → invariati; `null` → `"https://crarbitrirugbyveneto.eu/"`; `"https://evil.example"`, `"//evil.example"`, `"https://crarbitrirugbyveneto.eu.evil.example"`, `"http://quiz.crarbitrirugbyveneto.eu"`, `"javascript:alert(1)"` → `"https://crarbitrirugbyveneto.eu/"`; con `sitoUrl` di prova, `"https://quiz.prova.crarbitrirugbyveneto.eu/"` → invariato.
 - [x] **Step 2:** `npm test` → fallisce.
@@ -189,7 +189,7 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 ## Task 7: Corsi sul nuovo dominio
 
 - [ ] **Step 1:** aggiungere `corsi.crarbitrirugbyveneto.eu` come dominio principale del progetto Vercel; `corsiarbitri.crvenetorugby.it` → redirect 308.
-- [ ] **Step 2:** variabili di produzione `NEXT_PUBLIC_SITE_URL`, `COOKIE_DOMAIN`, `SITO_URL`; nella politica dei contenuti di `src/proxy.ts`, `form-action` ammette `SITO_URL`; ripubblicare.
+- [ ] **Step 2:** variabili di produzione `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_COOKIE_DOMAIN`, `SITO_URL`; nella politica dei contenuti di `src/proxy.ts`, `form-action` ammette `SITO_URL`; ripubblicare.
 - [ ] **Step 3: Verifica:** un link `corsiarbitri.crvenetorugby.it/iscrizione/<codice>` porta alla stessa pagina sul nuovo dominio; un'email di prova contiene link `corsi.crarbitrirugbyveneto.eu`.
 
 ---
