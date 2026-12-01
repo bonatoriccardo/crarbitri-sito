@@ -9,8 +9,9 @@ export default async function Area() {
   const conf = configServer();
   const supabase = await clientServer();
   // getUser come in /accedi: se la sessione è revocata si va all'accesso, mai in loop.
+  // Senza ritorno, dopo l'accesso si torna qui (ritornoSicuro).
   const { data: utente } = await supabase.auth.getUser();
-  if (!utente.user) redirect(`/accedi?ritorno=${encodeURIComponent(`${conf.SITO_URL}/area`)}`);
+  if (!utente.user) redirect("/accedi");
 
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims as { nome?: string; accesso?: Accesso } | undefined;

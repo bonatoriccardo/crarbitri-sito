@@ -15,7 +15,7 @@
 - Lingua: italiano in interfaccia, email, commenti e commit (Quiz: chiavi in inglese, testi in italiano).
 - `NEXT_PUBLIC_COOKIE_DOMAIN` (letto anche dal browser, per questo il prefisso) = `.crarbitrirugbyveneto.eu` (produzione) / `.prova.crarbitrirugbyveneto.eu` (prova). `SITO_URL` = `https://crarbitrirugbyveneto.eu` / `https://prova.crarbitrirugbyveneto.eu`. Mai valori scritti nel codice.
 - **Prova e produzione separate:** ogni variabile ha un valore diverso per Preview e Production in tutti i progetti Vercel; nessun deploy di prova parla con Supabase o Neon di produzione.
-- Accesso: `${SITO_URL}/accedi?ritorno=<url assoluto codificato>`. Se la sessione è valida o rinnovabile, `/accedi` rimanda subito al ritorno senza mostrare il modulo. Ritorno ammesso solo `https://` su `crarbitrirugbyveneto.eu` o suoi sottodomini; altrimenti `${SITO_URL}/`.
+- Accesso: `${SITO_URL}/accedi?ritorno=<url assoluto codificato>`. Se la sessione è valida o rinnovabile, `/accedi` rimanda subito al ritorno senza mostrare il modulo. Ritorno ammesso solo `https://` su `crarbitrirugbyveneto.eu` o suoi sottodomini; altrimenti `${SITO_URL}/area` («le mie app», dal Task 6).
 - Uscita: `POST ${SITO_URL}/esci`, `signOut({ scope: "local" })` (solo quel dispositivo).
 - Supabase, indirizzi di ritorno ammessi: solo i callback esatti (`${SITO_URL}/auth/entra`, `${SITO_URL}/auth/callback`).
 - Claim del pass (oltre a `sub`, `email`): `persona_id` (uuid string), `accesso` (`"aspirante" | "arbitro" | "collaboratore" | "non_attivo"`), `sezione` (`"Padova" | "Rovigo" | "S.U. FVG" | "San Donà" | "Treviso" | "Verona" | null`), `nome`, `cognome`. Se la funzione del pass va in errore, restituisce l'evento senza claim aggiuntivi (mai bloccare l'accesso).
@@ -40,7 +40,7 @@
 
 ## Review Focus
 
-1. **Ritorno verso un sito esterno** (`https://evil.example`, `//evil.example`, `https://crarbitrirugbyveneto.eu.evil.example`): si torna a `${SITO_URL}/`. → Task 4.
+1. **Ritorno verso un sito esterno** (`https://evil.example`, `//evil.example`, `https://crarbitrirugbyveneto.eu.evil.example`): si torna a `${SITO_URL}/area`. → Task 4.
 2. **Arbitro disattivato con pass ancora valido** (claim `arbitro`, riga locale non attiva): Risultati e Quiz rifiutano. → Task 9, Task 11.
 3. **Doppione nella sincronizzazione** (arbitro non collegato con la stessa email di una riga locale; stessa email con altro `persona_id`): collega o segnala dubbio, mai inserisce. → Task 8.
 4. **Personale e capi sezione** (admin con `accesso = collaboratore`; capo sezione fuori ruolo): entrano e non vengono disattivati. → Task 8, Task 11.

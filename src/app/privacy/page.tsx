@@ -1,7 +1,6 @@
 import { Avviso } from "@/componenti/avviso";
 import { configServer } from "@/lib/config";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Informativa privacy" };
 
 const DPO = "dpo@federugby.it";
@@ -95,7 +94,8 @@ export default function Privacy() {
     {
       titolo: "Cookie",
       testo: [
-        "Usiamo un solo cookie tecnico: quello di sessione, che ti tiene collegato dopo l'accesso. Vale su tutto il " +
+        "Usiamo solo cookie tecnici: quello di sessione, che ti tiene collegato dopo l'accesso (con Google, anche uno " +
+          "temporaneo che dura il tempo dell'accesso). Quello di sessione vale su tutto il " +
           "dominio crarbitrirugbyveneto.eu, così entri nelle app senza reinserire il codice, e viene cancellato quando " +
           "premi «Esci». Non usiamo cookie di profilazione, statistiche o pubblicità: nessun banner da accettare.",
       ],
@@ -110,7 +110,7 @@ export default function Privacy() {
   ];
 
   return (
-    <article className="mx-auto max-w-2xl px-4 py-12">
+    <main className="mx-auto max-w-2xl px-4 py-12">
       <Avviso tono="attenzione" titolo="Bozza da approvare">
         Questo testo non è ancora stato approvato dal Comitato né rivisto da un legale.
       </Avviso>
@@ -133,6 +133,6 @@ export default function Privacy() {
       <p className="mt-14 border-t border-zinc-200 pt-4 text-sm">
         <a className="underline" href="/">Torna alla home</a>
       </p>
-    </article>
+    </main>
   );
 }
