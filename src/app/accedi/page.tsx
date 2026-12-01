@@ -28,10 +28,13 @@ export default async function PaginaAccesso({
   // resto della pagina riceve solo il valore già sicuro.
   const ritorno = ritornoSicuro(parametri.ritorno ?? null, configServer().SITO_URL);
 
-  // Già dentro (anche con la sessione da rinnovare): niente modulo.
+  // Già dentro (anche con la sessione da rinnovare, il proxy l'ha appena
+  // rinnovata): niente modulo. getUser e non getClaims: chiede a Supabase,
+  // come fa Corsi. Con una sessione revocata ma un pass non ancora scaduto,
+  // getClaims direbbe «dentro», Corsi «fuori», e si rimbalzerebbe all'infinito.
   const supabase = await clientServer();
-  const { data } = await supabase.auth.getClaims();
-  if (data?.claims) redirect(ritorno);
+  const { data } = await supabase.auth.getUser();
+  if (data.user) redirect(ritorno);
 
   const avviso = parametri.errore ? MESSAGGI[parametri.errore] : undefined;
 

@@ -15,6 +15,11 @@ const ultimoInvio = new Map<string, number>();
 const ATTESA_MINIMA_MS = 60_000;
 
 export async function POST(richiesta: Request) {
+  // Solo JSON: un modulo di un altro sito può spedire testo semplice senza
+  // permesso, e farebbe partire email o entrare nell'account di un altro.
+  if (!richiesta.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json({ errore: "Richiesta non valida." }, { status: 415 });
+  }
   let corpo: unknown;
   try {
     corpo = await richiesta.json();

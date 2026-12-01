@@ -68,14 +68,7 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
 
   return (
     <div className="mt-6 space-y-5">
-      <AccessoGoogle ritorno={ritorno} />
-
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-zinc-400">
-        <span className="h-px flex-1 bg-zinc-200" />
-        oppure
-        <span className="h-px flex-1 bg-zinc-200" />
-      </div>
-
+      {/* Il codice è la via principale (decisione 9); Google viene dopo. */}
       <form onSubmit={invia} className="space-y-4">
       <div>
         <label htmlFor="email" className="block text-sm font-medium">
@@ -99,7 +92,7 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
           compare mentre scrive, non dopo aver aspettato invano. */}
       {/gmail\.com$|googlemail\.com$/i.test(email.trim()) && (
         <Avviso>
-          Con un indirizzo Gmail, <strong>«Accedi con Google»</strong> qui sopra
+          Con un indirizzo Gmail, <strong>«Accedi con Google»</strong> qui sotto
           è immediato: entri subito, senza aspettare nessuna email.
         </Avviso>
       )}
@@ -114,6 +107,14 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
         {stato === "invio" ? "Invio in corso…" : "Inviami il codice di accesso"}
       </button>
       </form>
+
+      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-zinc-400">
+        <span className="h-px flex-1 bg-zinc-200" />
+        oppure
+        <span className="h-px flex-1 bg-zinc-200" />
+      </div>
+
+      <AccessoGoogle ritorno={ritorno} />
     </div>
   );
 }
@@ -236,7 +237,7 @@ function AccessoGoogle({ ritorno }: { ritorno: string }) {
 
     if (error) {
       setErrore(
-        "L'accesso con Google non è disponibile. Usa il codice via email qui sotto.",
+        "L'accesso con Google non è disponibile. Usa il codice via email qui sopra.",
       );
       setInCorso(false);
     }
