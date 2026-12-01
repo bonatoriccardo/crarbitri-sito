@@ -145,11 +145,11 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 **Interfaces:**
 - Produces: `ritornoSicuro(valore: string | null, sitoUrl: string): string`; client Supabase con `cookieOptions: { domain: process.env.COOKIE_DOMAIN }`.
 
-- [ ] **Step 1: Test** (`node --test`), `sitoUrl = "https://crarbitrirugbyveneto.eu"`: `"https://quiz.crarbitrirugbyveneto.eu/quiz/12"` e `"https://crarbitrirugbyveneto.eu/area"` → invariati; `null` → `"https://crarbitrirugbyveneto.eu/"`; `"https://evil.example"`, `"//evil.example"`, `"https://crarbitrirugbyveneto.eu.evil.example"`, `"http://quiz.crarbitrirugbyveneto.eu"`, `"javascript:alert(1)"` → `"https://crarbitrirugbyveneto.eu/"`; con `sitoUrl` di prova, `"https://quiz.prova.crarbitrirugbyveneto.eu/"` → invariato.
-- [ ] **Step 2:** `npm test` → fallisce.
-- [ ] **Step 3:** implementare (`new URL`, solo `https:`, hostname uguale al dominio di `sitoUrl` o che finisce con `"." + dominio`). Home pubblica con palette e font di Quiz (SOP 02: `#002060`, `#025FA8`, `#9F8946`, Barlow / Barlow Condensed).
-- [ ] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
-- [ ] **Step 5: Commit** `feat: sito — struttura, sessione condivisa, ritorno sicuro`.
+- [x] **Step 1: Test** (`node --test`), `sitoUrl = "https://crarbitrirugbyveneto.eu"`: `"https://quiz.crarbitrirugbyveneto.eu/quiz/12"` e `"https://crarbitrirugbyveneto.eu/area"` → invariati; `null` → `"https://crarbitrirugbyveneto.eu/"`; `"https://evil.example"`, `"//evil.example"`, `"https://crarbitrirugbyveneto.eu.evil.example"`, `"http://quiz.crarbitrirugbyveneto.eu"`, `"javascript:alert(1)"` → `"https://crarbitrirugbyveneto.eu/"`; con `sitoUrl` di prova, `"https://quiz.prova.crarbitrirugbyveneto.eu/"` → invariato.
+- [x] **Step 2:** `npm test` → fallisce.
+- [x] **Step 3:** implementare (`new URL`, solo `https:`, hostname uguale al dominio di `sitoUrl` o che finisce con `"." + dominio`). Home pubblica con palette e font di Quiz (SOP 02: `#002060`, `#025FA8`, `#9F8946`, Barlow / Barlow Condensed).
+- [x] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
+- [x] **Step 5: Commit** `feat: sito — struttura, sessione condivisa, ritorno sicuro`.
 
 ---
 

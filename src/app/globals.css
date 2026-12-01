@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blu-scuro: #002060;
+  --color-blu: #025fa8;
+  --color-oro: #9f8946;
+  --font-testo: "Barlow", system-ui, sans-serif;
+  --font-titoli: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-white font-testo text-zinc-900 antialiased;
+}
