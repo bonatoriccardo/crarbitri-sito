@@ -46,7 +46,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 ## A che punto siamo
 - Progetto e piano approvati nel contenuto, dopo una revisione esterna che ha portato 13 correzioni (vedi docs/progetto.md, §14). Stima: circa 14 giorni di lavoro.
 - Passo 0 quasi finito (1 dicembre 2026): copie di prova Neon di Risultati e Quiz, vecchio gestionale quiz in pausa, progetto Supabase di prova `crarbitri-prova` con lo schema di Corsi, progetto Vercel del sito, DNS su Dynadot, anteprime di Quiz e Corsi separate dalla produzione. Dettagli in docs/piano.md, Task 0.
-- Restano a Riccardo: chiave segreta e password SMTP di prova in Vercel (Corsi, Preview), pannello Supabase di prova (indirizzi, Google, SMTP), misura dei tempi dei codici email, iPhone per le prove.
+- Restano a Riccardo: misura dei tempi dei codici email (5 codici verso @federugby.it). Chiavi di prova in Vercel e pannello Supabase di prova (indirizzi, Google) fatti il 1° dicembre.
 - Prossimo passo: Task 1 del piano (elenco unico nel database di Corsi), sul progetto di prova.
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
