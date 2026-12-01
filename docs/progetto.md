@@ -204,7 +204,7 @@ tecnologia di Corsi e Quiz, collegata al progetto Supabase.
 
 - Indirizzi di prova sul vostro dominio (`*.prova.crarbitrirugbyveneto.eu`), perché
   il login condiviso non funziona tra indirizzi `vercel.app`. Righe DNS da aggiungere
-  su Aruba.
+  su Dynadot.
 - Neon: copie dei database di Risultati e Quiz. Risultati è a 10 copie su 10:
   prima vanno cancellati alcuni backup vecchi, **con il consenso di Riccardo**.
 - Supabase: progetto di prova gratuito; per liberare il posto si mette in pausa
@@ -229,7 +229,7 @@ ripubblicabile in pochi minuti.
 
 ## 11. Da fare da Riccardo
 
-- Righe DNS su Aruba (sito, `www`, `corsi`, indirizzi di prova; `referto` verso Vercel).
+- Righe DNS su Dynadot (sito, `www`, `corsi`, indirizzi di prova; `referto` verso Vercel).
 - Consenso alla cancellazione di backup Neon vecchi di Risultati.
 - Pausa del progetto Supabase `gestionale-quiz-regolamento`.
 - Approvazione della nuova informativa privacy unica (testo preparato nel lavoro).
