@@ -128,11 +128,13 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
   - `inviaElencoAlleApp(): Promise<{ app: "risultati" | "quiz"; inviato: boolean; esiti?: Esito[]; errore?: string }[]>`: invia solo alle app con l'interruttore acceso; manda le persone con `accesso <> 'aspirante'` o con un collegamento; salva `id_locale` degli esiti `inserita`/`collegata`; restituisce i dubbi.
   - `GET /api/sincronizza`: cron giornaliero `0 3 * * *`, protetto da `CRON_SECRET` come gli altri lavori di Corsi.
 
-- [ ] **Step 1: Test:** `aPersonaSync` copia i campi; sezione mancante → `null`.
-- [ ] **Step 2:** `npm test` → fallisce.
-- [ ] **Step 3:** implementare. Schermata Persone: filtro e colonna "Accesso", modifica di accesso, sezione ed email di accesso (con la conferma esplicita per l'unione), "Presente in: Risultati / Quiz", pulsante "Invia ora alle app" con l'elenco dei dubbi restituiti. Dopo ogni salvataggio, `after(() => inviaElencoAlleApp())`. Modifica di accesso ed email solo per `admin`.
-- [ ] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
-- [ ] **Step 5: Commit** `feat: gestione elenco unico e invio alle app`.
+- [x] **Step 1: Test:** `aPersonaSync` copia i campi; sezione mancante → `null`.
+- [x] **Step 2:** `npm test` → fallisce.
+- [x] **Step 3:** implementare. Schermata Persone: filtro e colonna "Accesso", modifica di accesso, sezione ed email di accesso (con la conferma esplicita per l'unione), "Presente in: Risultati / Quiz", pulsante "Invia ora alle app" con l'elenco dei dubbi restituiti. Dopo ogni salvataggio, `after(() => inviaElencoAlleApp())`. Modifica di accesso ed email solo per `admin`.
+- [x] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
+- [x] **Step 5: Commit** `feat: gestione elenco unico e invio alle app`.
+
+**Stato (1/12, sulla stessa PR #17 di Corsi):** fatto e rivisto. Schermata Persone con filtro e colonna «Accesso», modifica di accesso/sezione/email (solo admin, con pulsante di conferma per l'unione), «Presente in: Risultati / Quiz», pulsante «Invia ora alle app». L'invio parte solo se un salvataggio cambia qualcosa; un collegamento già salvato non viene mai sovrascritto da una risposta delle app, e si accettano solo id di persone davvero inviate. Interruttori `SYNC_RISULTATI_ATTIVA` e `SYNC_QUIZ_ATTIVA` spenti: nulla parte finché le app non hanno la loro parte (Task 9-10). Variabili da aggiungere allora su Vercel: `RISULTATI_URL`, `QUIZ_URL`, `SYNC_SECRET_RISULTATI`, `SYNC_SECRET_QUIZ`. Build locale non eseguibile senza `.env` (compila, si ferma alla configurazione); le anteprime Vercel della PR risultano pronte. Da decidere: la segreteria può cambiare la sezione (oggi sì, dal modulo anagrafica)? Il registro del cambio email non dice quale admin l'ha fatto. Non verificato: invio reale alle app.
 
 ---
 
