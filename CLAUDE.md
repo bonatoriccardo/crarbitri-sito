@@ -14,8 +14,8 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Quiz: quiz-arbitri-veneto, su Neon (weathered-cloud-05342366) con Neon Auth, già su quiz.crarbitrirugbyveneto.eu.
 - Corsi: gestionale-corsi-arbitri, su Supabase (fiouxtvgayprhrgndcma). Oggi su corsiarbitri.crvenetorugby.it, passerà su corsi.crarbitrirugbyveneto.eu.
 - Referto: referto-arbitrale, app statica offline senza account, su GitHub Pages (referto.crarbitrirugbyveneto.eu). Passerà su Vercel, riservata agli arbitri.
-- Fuori dal progetto: Designazioni Rovigo, RosterUp, cra-veneto-app, gestionale-quiz-regolamento (non più in uso, da mettere in pausa dopo averne esportato i dati).
-- Hosting su Vercel (team bonatoriccardos-projects). DNS del dominio su Aruba. Piani gratuiti ovunque.
+- Fuori dal progetto: Designazioni Rovigo, RosterUp, cra-veneto-app, gestionale-quiz-regolamento (non più in uso, esportato e in pausa dal 1° dicembre 2026).
+- Hosting su Vercel (team bonatoriccardos-projects). DNS del dominio su Dynadot (non Aruba). Piani gratuiti ovunque.
 
 ## Decisioni prese (non riaprirle senza un motivo nuovo)
 1. Gli account e l'elenco unico stanno in Supabase, nel progetto di Corsi. Le app tengono i loro dati dove sono. Scartati: Neon Auth al centro (Corsi usa a fondo Supabase) ed elenco dentro Risultati.
@@ -45,8 +45,9 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 
 ## A che punto siamo
 - Progetto e piano approvati nel contenuto, dopo una revisione esterna che ha portato 13 correzioni (vedi docs/progetto.md, §14). Stima: circa 14 giorni di lavoro.
-- Fatto: repository bonatoriccardo/crarbitri-sito creato (passo 0, punto 3), con progetto, piano e queste istruzioni.
-- Prossimo passo: il resto del passo 0 del piano (copie Neon, pausa del vecchio gestionale, separazione prova/produzione, progetto Vercel del sito, DNS, pannello Supabase, segreti, misura dei tempi delle email).
+- Passo 0 quasi finito (1 dicembre 2026): copie di prova Neon di Risultati e Quiz, vecchio gestionale quiz in pausa, progetto Supabase di prova `crarbitri-prova` con lo schema di Corsi, progetto Vercel del sito, DNS su Dynadot, anteprime di Quiz e Corsi separate dalla produzione. Dettagli in docs/piano.md, Task 0.
+- Restano a Riccardo: chiave segreta e password SMTP di prova in Vercel (Corsi, Preview), pannello Supabase di prova (indirizzi, Google, SMTP), misura dei tempi dei codici email, iPhone per le prove.
+- Prossimo passo: Task 1 del piano (elenco unico nel database di Corsi), sul progetto di prova.
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
 ## File del progetto
