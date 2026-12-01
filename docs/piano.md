@@ -1,0 +1,314 @@
+# Sito CRA Veneto e login unico — piano di lavoro
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** un sito `crarbitrirugbyveneto.eu` con login unico (Supabase) ed elenco unico delle persone, usato da Corsi, Quiz, Risultati e Referto.
+
+**Architecture:** Supabase Auth del progetto `gestionale-corsi-arbitri` è l'unico sistema di account; la sessione vive in un cookie sul dominio `.crarbitrirugbyveneto.eu`. Il sito (nuova app Next.js) ospita la pagina di accesso e mostra a ciascuno le sue app. L'elenco unico è la tabella `persona` di Corsi; un "pass" (JWT con claim aggiuntivi) porta accesso e sezione alle app su Neon, e una sincronizzazione inviata da Corsi tiene aggiornate le loro righe utente.
+
+**Tech Stack:** Next.js 16 (Corsi, Quiz, sito), Supabase (`@supabase/ssr` 0.12.x, `@supabase/supabase-js`), Neon Postgres, Vite + React (frontend Risultati), funzioni Vercel (backend Risultati), `jose` per verificare i JWT fuori da Supabase, sito statico con service worker (Referto).
+
+**Spec:** `docs/progetto.md` (rivista dopo la revisione esterna del 1° dicembre 2026, §14)
+
+## Global Constraints
+
+- Lingua: italiano in interfaccia, email, commenti e commit (Quiz: chiavi in inglese, testi in italiano).
+- `COOKIE_DOMAIN` = `.crarbitrirugbyveneto.eu` (produzione) / `.prova.crarbitrirugbyveneto.eu` (prova). `SITO_URL` = `https://crarbitrirugbyveneto.eu` / `https://prova.crarbitrirugbyveneto.eu`. Mai valori scritti nel codice.
+- **Prova e produzione separate:** ogni variabile ha un valore diverso per Preview e Production in tutti i progetti Vercel; nessun deploy di prova parla con Supabase o Neon di produzione.
+- Accesso: `${SITO_URL}/accedi?ritorno=<url assoluto codificato>`. Se la sessione è valida o rinnovabile, `/accedi` rimanda subito al ritorno senza mostrare il modulo. Ritorno ammesso solo `https://` su `crarbitrirugbyveneto.eu` o suoi sottodomini; altrimenti `${SITO_URL}/`.
+- Uscita: `POST ${SITO_URL}/esci`, `signOut({ scope: "local" })` (solo quel dispositivo).
+- Supabase, indirizzi di ritorno ammessi: solo i callback esatti (`${SITO_URL}/auth/entra`, `${SITO_URL}/auth/callback`).
+- Claim del pass (oltre a `sub`, `email`): `persona_id` (uuid string), `accesso` (`"aspirante" | "arbitro" | "collaboratore" | "non_attivo"`), `sezione` (`"Padova" | "Rovigo" | "S.U. FVG" | "San Donà" | "Treviso" | "Verona" | null`), `nome`, `cognome`. Se la funzione del pass va in errore, restituisce l'evento senza claim aggiuntivi (mai bloccare l'accesso).
+- `persona.accesso` è distinto da `persona.stato_attivita` (che resta solo per i report dei corsi e non si tocca).
+- Verifica JWT fuori da Supabase: JWKS `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` (ES256), issuer `${SUPABASE_URL}/auth/v1`, audience `authenticated`.
+- Sincronizzazione: `POST /api/sincronizza-persone` su Risultati e Quiz; segreti distinti `SYNC_SECRET_RISULTATI`, `SYNC_SECRET_QUIZ` (confronto a tempo costante); interruttori in Corsi `SYNC_RISULTATI_ATTIVA`, `SYNC_QUIZ_ATTIVA` (spenti finché l'app non è passata al login unico).
+  - Corpo `{ persone: PersonaSync[] }`; risposta `{ esiti: { persona_id: string; esito: "inserita" | "collegata" | "aggiornata" | "invariata" | "dubbio"; id_locale?: string; motivo?: string }[] }`.
+  - `PersonaSync = { persona_id: string; email: string; nome: string; cognome: string; sezione: string | null; accesso: "aspirante" | "arbitro" | "collaboratore" | "non_attivo" }`.
+- Regole della sincronizzazione (uguali nelle due app):
+  1. riga locale con lo stesso `persona_id` → aggiorna;
+  2. altrimenti riga locale con la stessa email (senza maiuscole) e `persona_id` vuoto → **collega** (scrive `persona_id`) e aggiorna;
+  3. altrimenti riga con la stessa email ma un altro `persona_id` → **dubbio**, nessuna scrittura;
+  4. altrimenti, solo se `accesso = "arbitro"` → inserisce una riga arbitro (`ON CONFLICT DO NOTHING`); collaboratori e aspiranti non si inseriscono mai;
+  5. mai cancellare righe; mai mettere `sezione` a `null` sopra una sezione presente; `attivo`/`status` cambiano solo per righe `arbitro`/`referee` **non** capo sezione (Risultati: `capo_sezione = false`); personale (admin, designatore, author, section_manager) mai disattivato;
+  6. esito riga per riga: un errore su una persona non ferma le altre.
+- Accesso, email di accesso, `utente_id` e collegamenti di `persona` modificabili solo da `e_admin()` (protezione nel database).
+- Risultati (`scoreboard-crv/CLAUDE.md`): branch `claude/tender-albattani-r5emnz`; migrazioni nuove col numero successivo, mai modificare le esistenti; scritture su Neon solo con consenso e backup; merge su main solo su richiesta.
+- Quiz (`quiz-arbitri-veneto/CLAUDE.md`): SOP in `architecture/` aggiornata **prima** del codice; logica pura in `execution/domain/`, dati in `execution/db/`.
+- Corsi e sito: leggere `node_modules/next/dist/docs/` prima di scrivere codice Next.js (Next 16: il middleware è `proxy.ts`).
+- Copie Neon: una sola branch di prova per progetto, rinfrescata con `reset_from_parent`; Risultati non deve superare 10 branch (contarle prima di crearne).
+- Dati personali: nei report e in chat solo conteggi.
+
+## Review Focus
+
+1. **Ritorno verso un sito esterno** (`https://evil.example`, `//evil.example`, `https://crarbitrirugbyveneto.eu.evil.example`): si torna a `${SITO_URL}/`. → Task 4.
+2. **Arbitro disattivato con pass ancora valido** (claim `arbitro`, riga locale non attiva): Risultati e Quiz rifiutano. → Task 9, Task 11.
+3. **Doppione nella sincronizzazione** (arbitro non collegato con la stessa email di una riga locale; stessa email con altro `persona_id`): collega o segnala dubbio, mai inserisce. → Task 8.
+4. **Personale e capi sezione** (admin con `accesso = collaboratore`; capo sezione fuori ruolo): entrano e non vengono disattivati. → Task 8, Task 11.
+5. **Segreteria di Corsi che prova a cambiare accesso o email di una persona** (anche dal browser con la chiave pubblica): rifiutato dal database. → Task 1.
+
+---
+
+## Task 0: Preparativi (Riccardo, con supporto)
+
+Nessun codice. Ogni voce si spunta quando è verificata.
+
+- [ ] **Step 1 — Copie Neon:** consenso a cancellare i backup archiviati di Risultati di inizio novembre (almeno 4). Verifica: ≤ 6 branch in `twilight-lake-34200696`. Creare una sola branch `prova-login-unico` per Risultati e una per Quiz.
+- [ ] **Step 2 — Supabase:** esportare i dati di `gestionale-quiz-regolamento` (dopo 90 giorni di pausa non si ripristina più dal pannello), poi metterlo in pausa; creare il progetto `crarbitri-prova` (eu-central-1) e applicargli le migrazioni di Corsi.
+- [ ] **Step 3 — Repository e Vercel:** repository privato `bonatoriccardo/crarbitri-sito` e progetto Vercel collegato.
+- [ ] **Step 4 — Separare prova e produzione:** in Corsi, Quiz, Risultati e sito, ogni variabile ha valori distinti per Preview e Production (Corsi oggi le copia uguali: `scripts/configura-vercel.sh:30`). In Risultati, verifica scritta che la `DATABASE_URL` di Preview punti alla branch di prova (il build lancia `migra:deploy`).
+- [ ] **Step 5 — DNS su Aruba:** `@`, `www`, `corsi`, `prova`, `corsi.prova`, `quiz.prova`, `risultati.prova`, `referto.prova` verso Vercel. Verifica: "verified" su ogni progetto.
+- [ ] **Step 6 — Pannello Supabase** (prova e produzione): Site URL = `SITO_URL`; Redirect URLs = solo i callback esatti (Global Constraints); Google attivo; `mailer_otp_exp` = 48 ore (`DURATA_LINK` in Corsi).
+- [ ] **Step 7 — Segreti:** generare `SYNC_SECRET_RISULTATI`, `SYNC_SECRET_QUIZ` (32 byte, distinti per prova e produzione) e salvarli.
+- [ ] **Step 8 — Misure:** tempo di consegna di 5 codici di prova verso caselle `@federugby.it` (annotare i minuti); disponibilità di un iPhone per le prove con l'app installata; risposta attuale di `referto.crarbitrirugbyveneto.eu`.
+
+---
+
+## Task 1: Elenco unico nel database di Corsi
+
+**Files:**
+- Create: `gestionale-corsi-arbitri/supabase/migrations/20261202120000_elenco_unico.sql`, `scripts/prova-pass.mts`, `scripts/prova-protezioni.mts`
+
+**Interfaces:**
+- Produces: tipo `accesso_persona ('aspirante','arbitro','collaboratore','non_attivo')`; colonne `persona.accesso accesso_persona not null default 'aspirante'`, `persona.email_personale text`, `persona.risultati_utente_id text unique`, `persona.quiz_utente_id uuid unique`; `persona.data_nascita` facoltativa; sezione `S.U. FVG` in `sezione`; funzione `public.custom_access_token_hook(event jsonb) returns jsonb`; trigger `proteggi_accesso_persona` (BEFORE UPDATE su `persona`).
+
+- [ ] **Step 1: `scripts/prova-pass.mts`** (progetto di prova): persona `arbitro`, sezione Rovigo → l'hook produce `persona_id`, `accesso = 'arbitro'`, `sezione = 'Rovigo'`, `nome`, `cognome`; utente senza persona → `accesso = 'aspirante'`, niente `persona_id`, `sezione = null`; hook con una persona la cui sezione è stata cancellata a mano → nessuna eccezione, evento restituito.
+- [ ] **Step 2: `scripts/prova-protezioni.mts`:** con un utente `segreteria` (client con chiave pubblica, sessione vera) un `update persona set accesso='arbitro'` su sé stesso e su un altro → errore; lo stesso per `email`, `utente_id`, `risultati_utente_id`; un update di `telefono` → riesce. Con un utente `admin` → tutto riesce.
+- [ ] **Step 3:** lanciare entrambi (`npx tsx --conditions=react-server --env-file=.env.prova scripts/<nome>.mts`). Atteso: falliscono (oggetti mancanti).
+- [ ] **Step 4: Migrazione:** tipo, colonne, `data_nascita` facoltativa, `insert into sezione (nome, ordine) values ('S.U. FVG', 25) on conflict do nothing`. Hook: legge la persona per `utente_id`, imposta i claim, intero corpo dentro `begin … exception when others then return event; end`; grant come da documentazione Supabase (`execute` a `supabase_auth_admin`, revoke da `authenticated, anon, public`, policy di lettura su `persona`/`sezione` per `supabase_auth_admin`). Trigger: se cambia uno tra `accesso`, `email`, `utente_id`, `risultati_utente_id`, `quiz_utente_id` e la sessione non è `service_role` né `e_admin()` → `raise exception`.
+- [ ] **Step 5:** applicare al progetto di prova, attivare l'hook (*Authentication → Hooks → Custom Access Token*), rilanciare le due prove. Atteso: passano.
+- [ ] **Step 6:** `npm test && npx tsc --noEmit && npm run build`. In `src/lib/validazione.test.ts` aggiungere: iscrizione senza data di nascita → errore (resta obbligatoria lì).
+- [ ] **Step 7: Commit** `feat: elenco unico — accesso, pass e protezioni`.
+
+---
+
+## Task 2: Regole dell'elenco (cambio email, cancellazioni)
+
+**Files:**
+- Create: `gestionale-corsi-arbitri/src/lib/elenco-unico.ts`, `.test.ts`
+- Modify: `src/lib/cancellazione.ts` (`cancellaPersona`, `cancellaAccesso` :186-201, `cancellaUtenza` :124-141), `src/app/api/gestione/persone/[id]/route.ts` (:30 schema, :131-136 cambio email)
+
+**Interfaces:**
+- Produces:
+  - `decidiCambioEmail(a: { nuova: string; attuale: string; accountEsistente: { id: string; haStorico: boolean } | null }): { esito: "invariata" } | { esito: "cambia" } | { esito: "unisci"; accountDaEliminare: string } | { esito: "bloccato"; motivo: string }`
+  - `motiviPerNonCancellare(p: { risultati_utente_id: string | null; quiz_utente_id: string | null }): string[]`
+  - `cambiaEmailAccesso(personaId: string, nuovaEmail: string, conferma: { unisci: boolean }): Promise<{ ok: true } | { ok: false; motivo: string; serveConferma?: true }>`: con `unisci` serve `conferma.unisci = true` (mai in automatico); usa `updateUserById(utente_id, { email, email_confirm: true })`, aggiorna `persona.email`, sposta la vecchia in `email_personale` se vuota, avvisa entrambi gli indirizzi con `inviaEmail`.
+  - `trovaAccountPerEmail(email: string): Promise<{ id: string } | null>` (lettura a pagine; sostituisce `listUsers` limitato a 1000 in `cancellaUtenza`).
+
+- [ ] **Step 1: Test** (`elenco-unico.test.ts`): stessa email con maiuscole diverse → `invariata`; nessun account → `cambia`; account senza storico → `unisci`; account con storico → `bloccato`; `motiviPerNonCancellare({ risultati_utente_id: "u1", quiz_utente_id: null })` → `["presente in Risultati"]`; entrambi nulli → `[]`.
+- [ ] **Step 2:** `npm test` → falliscono.
+- [ ] **Step 3:** implementare. Ogni eliminazione di account o persona (`cancellaPersona`, `cancellaAccesso`, `cancellaUtenza`, l'unione) rifiuta se `motiviPerNonCancellare` non è vuoto: "Questa persona esiste anche in: … Cancellala prima lì." Nella route `PATCH` delle persone, un cambio di email passa da `cambiaEmailAccesso` (solo admin); la segreteria riceve "Il cambio dell'email di accesso lo fa l'amministratore." `data_nascita` facoltativa nello schema della route (resta obbligatoria nell'iscrizione).
+- [ ] **Step 4:** `npm test && npx tsc --noEmit` → passano.
+- [ ] **Step 5: Commit** `feat: cambio email di accesso e cancellazioni protette`.
+
+---
+
+## Task 3: Gestione dell'elenco e invio alle app
+
+**Files:**
+- Modify: `gestionale-corsi-arbitri/src/app/gestione/persone/page.tsx`, `elenco-persone.tsx`, `src/app/api/gestione/persone/[id]/route.ts`, `vercel.json`
+- Create: `src/lib/sincronizzazione.ts`, `.test.ts`, `src/app/api/sincronizza/route.ts`
+
+**Interfaces:**
+- Consumes: `cambiaEmailAccesso` (Task 2).
+- Produces:
+  - `aPersonaSync(riga: { id: string; email: string; nome: string; cognome: string; accesso: string; sezione: { nome: string } | null }): PersonaSync`
+  - `inviaElencoAlleApp(): Promise<{ app: "risultati" | "quiz"; inviato: boolean; esiti?: Esito[]; errore?: string }[]>`: invia solo alle app con l'interruttore acceso; manda le persone con `accesso <> 'aspirante'` o con un collegamento; salva `id_locale` degli esiti `inserita`/`collegata`; restituisce i dubbi.
+  - `GET /api/sincronizza`: cron giornaliero `0 3 * * *`, protetto da `CRON_SECRET` come gli altri lavori di Corsi.
+
+- [ ] **Step 1: Test:** `aPersonaSync` copia i campi; sezione mancante → `null`.
+- [ ] **Step 2:** `npm test` → fallisce.
+- [ ] **Step 3:** implementare. Schermata Persone: filtro e colonna "Accesso", modifica di accesso, sezione ed email di accesso (con la conferma esplicita per l'unione), "Presente in: Risultati / Quiz", pulsante "Invia ora alle app" con l'elenco dei dubbi restituiti. Dopo ogni salvataggio, `after(() => inviaElencoAlleApp())`. Modifica di accesso ed email solo per `admin`.
+- [ ] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
+- [ ] **Step 5: Commit** `feat: gestione elenco unico e invio alle app`.
+
+---
+
+## Task 4: Sito — struttura, sessione condivisa, ritorno sicuro
+
+**Files (repo `crarbitri-sito`):** `package.json`, `next.config.ts`, `tsconfig.json`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/lib/supabase/{server,client,admin}.ts` (da Corsi), `src/lib/config.ts`, `src/lib/ritorno.ts`, `.test.ts`, `src/proxy.ts` (rinnovo sessione + politica dei contenuti come Corsi)
+
+**Interfaces:**
+- Produces: `ritornoSicuro(valore: string | null, sitoUrl: string): string`; client Supabase con `cookieOptions: { domain: process.env.COOKIE_DOMAIN }`.
+
+- [ ] **Step 1: Test** (`node --test`), `sitoUrl = "https://crarbitrirugbyveneto.eu"`: `"https://quiz.crarbitrirugbyveneto.eu/quiz/12"` e `"https://crarbitrirugbyveneto.eu/area"` → invariati; `null` → `"https://crarbitrirugbyveneto.eu/"`; `"https://evil.example"`, `"//evil.example"`, `"https://crarbitrirugbyveneto.eu.evil.example"`, `"http://quiz.crarbitrirugbyveneto.eu"`, `"javascript:alert(1)"` → `"https://crarbitrirugbyveneto.eu/"`; con `sitoUrl` di prova, `"https://quiz.prova.crarbitrirugbyveneto.eu/"` → invariato.
+- [ ] **Step 2:** `npm test` → fallisce.
+- [ ] **Step 3:** implementare (`new URL`, solo `https:`, hostname uguale al dominio di `sitoUrl` o che finisce con `"." + dominio`). Home pubblica con palette e font di Quiz (SOP 02: `#002060`, `#025FA8`, `#9F8946`, Barlow / Barlow Condensed).
+- [ ] **Step 4:** `npm test && npx tsc --noEmit && npm run build`.
+- [ ] **Step 5: Commit** `feat: sito — struttura, sessione condivisa, ritorno sicuro`.
+
+---
+
+## Task 5: Sito — pagina di accesso unica
+
+**Files:**
+- Create in `crarbitri-sito` (spostati da Corsi): `src/app/accedi/{page,modulo-accesso}.tsx`, `src/app/api/accesso/route.ts`, `src/app/api/accesso/codice/route.ts`, `src/app/auth/entra/page.tsx`, `src/app/auth/callback/route.ts`, `src/lib/{auth,email,colori}.ts`, `src/app/esci/route.ts`
+- Modify in Corsi: `src/app/accedi/page.tsx` (redirect al sito), `src/proxy.ts`, `src/lib/supabase/{server,client}.ts` (dominio del cookie); rimuovere `src/app/accedi/modulo-accesso.tsx`, `src/app/api/accesso*`
+
+**Interfaces:**
+- Consumes: `ritornoSicuro` (Task 4).
+- Produces: `GET /accedi?ritorno=…` (con sessione valida o rinnovabile → redirect immediato al ritorno); `POST /esci` (`signOut({ scope: "local" })`, redirect a `/`).
+
+- [ ] **Step 1: Test** (`src/lib/auth.test.ts`): `generaLinkAccesso("Mario@Esempio.it", "https://quiz.crarbitrirugbyveneto.eu/")` → URL `/auth/entra` sul `SITO_URL` con `destinazione` già filtrata; con destinazione esterna → `destinazione` = `SITO_URL/`. Client admin finto come nei test di Corsi.
+- [ ] **Step 2:** `npm test` → fallisce.
+- [ ] **Step 3:** spostare il codice mantenendo commenti, freno agli invii, codice a 8 cifre, `DURATA_LINK = "48 ore"`, casella mittente. Nella pagina il **codice da digitare** è il metodo principale e il link è secondario; testo che spiega che l'email può tardare. `/accedi` prima prova `getClaims()` e, se valida, rimanda subito.
+- [ ] **Step 4:** test, typecheck, build in entrambi i repo. Prova in prova: da `corsi.prova…/area` → sito → codice → di nuovo in `corsi.prova…/area`; poi apertura di `quiz.prova…` senza chiedere un nuovo codice; poi, dopo un'ora (pass scaduto, sessione rinnovabile), riapertura senza nuovo codice. Lo stesso con Google.
+- [ ] **Step 5: Commit** (sito) `feat: pagina di accesso unica`; (Corsi) `feat: accesso dal sito del comitato`.
+
+---
+
+## Task 6: Sito — le mie app, informativa
+
+**Files:** `src/lib/app-personali.ts`, `.test.ts`, `src/app/area/page.tsx`, `src/app/privacy/page.tsx` (repo sito)
+
+**Interfaces:**
+- Produces: `appPerAccesso(accesso: "aspirante" | "arbitro" | "collaboratore" | "non_attivo" | null): { nome: string; url: string; descrizione: string }[]` (URL da `RISULTATI_URL`, `QUIZ_URL`, `CORSI_URL`, `REFERTO_URL`).
+
+- [ ] **Step 1: Test:** `arbitro` → Risultati, Quiz, Referto, Corsi; `collaboratore` → Risultati, Quiz, Corsi; `aspirante` → Corsi; `non_attivo`, `null` → `[]`.
+- [ ] **Step 2:** `npm test` → fallisce.
+- [ ] **Step 3:** implementare. `/area`: nome e app da `getClaims()`; elenco vuoto → parte pubblica e "Il tuo account non ha app riservate: se pensi sia un errore scrivi a …". `/privacy`: testo unico che unisce le informative di Quiz e Corsi, da approvare da Riccardo.
+- [ ] **Step 4:** test, typecheck, build.
+- [ ] **Step 5: Commit** `feat: le mie app e informativa`.
+
+---
+
+## Task 7: Corsi sul nuovo dominio
+
+- [ ] **Step 1:** aggiungere `corsi.crarbitrirugbyveneto.eu` come dominio principale del progetto Vercel; `corsiarbitri.crvenetorugby.it` → redirect 308.
+- [ ] **Step 2:** variabili di produzione `NEXT_PUBLIC_SITE_URL`, `COOKIE_DOMAIN`, `SITO_URL`; nella politica dei contenuti di `src/proxy.ts`, `form-action` ammette `SITO_URL`; ripubblicare.
+- [ ] **Step 3: Verifica:** un link `corsiarbitri.crvenetorugby.it/iscrizione/<codice>` porta alla stessa pagina sul nuovo dominio; un'email di prova contiene link `corsi.crarbitrirugbyveneto.eu`.
+
+---
+
+## Task 8: Regole della sincronizzazione (Risultati e Quiz)
+
+Stessa regola in due repo (non condividono codice), stessi test.
+
+**Files:** `scoreboard-crv/backend/src/auth/sincronizzaPersone.ts`, `.test.ts`; `quiz-arbitri-veneto/execution/domain/syncPeople.ts`, `.test.ts`
+
+**Interfaces:**
+- Produces (Risultati): `pianoSincronizzazione(locali: { id: string; persona_id: string | null; ruolo: "arbitro" | "designatore" | "admin"; capo_sezione: boolean; attivo: boolean; email: string | null; nome: string; cognome: string; sezione: string | null }[], persone: PersonaSync[]): { persona_id: string; azione: "inserisci" | "collega" | "aggiorna" | "invariata" | "dubbio"; id?: string; campi?: Partial<{ persona_id: string; email: string; nome: string; cognome: string; sezione: string; attivo: boolean }>; motivo?: string }[]`
+- Produces (Quiz): `planSync(local: { id: string; persona_id: string | null; role: "admin" | "author" | "section_manager" | "referee"; status: "active" | "pending" | "disabled"; email: string; full_name: string; section_name: string | null }[], people: PersonaSync[])`, stessa forma di uscita con `fields` (`email`, `full_name`, `section_name`, `status: "active" | "disabled"`).
+- In entrambi: `normalizzaSezione(s: string | null)` → uno dei sei nomi di sezione o `null` (confronto senza maiuscole né accenti).
+
+- [ ] **Step 1: Test** (stessi casi, nomi adattati):
+  - `arbitro` senza riga locale né email uguale → `inserisci`
+  - `arbitro` con riga locale stessa email (`MARIO@x.it` / `mario@x.it`) e `persona_id` vuoto → `collega`
+  - stessa email ma riga con altro `persona_id` → `dubbio` (Review Focus 3)
+  - `collaboratore` o `aspirante` senza riga → nessuna azione
+  - riga `arbitro` collegata, `non_attivo` → `attivo: false` / `status: "disabled"`
+  - riga `arbitro` con `capo_sezione = true`, `non_attivo` → nessun cambio di `attivo` (Review Focus 4)
+  - riga `admin` collegata, `collaboratore` o `non_attivo` → nessun cambio di `attivo`; email e nome sì
+  - persona con `sezione: null` e riga con `"Rovigo"` → sezione non toccata
+  - `"s.u. fvg"` → `"S.U. FVG"`; `"san dona"` → `"San Donà"`; `"Vicenza"` → `null`
+  - riga locale assente dall'elenco ricevuto → nessuna azione
+  - nessuna differenza → `invariata`
+- [ ] **Step 2:** `npx vitest run` (in `backend/` e in Quiz) → falliscono.
+- [ ] **Step 3:** implementare.
+- [ ] **Step 4:** test → passano.
+- [ ] **Step 5: Commit** in entrambi `feat: regole di sincronizzazione con l'elenco unico`.
+
+---
+
+## Task 9: Quiz — login unico e sincronizzazione
+
+**Files:**
+- Modify first: `quiz-arbitri-veneto/architecture/01_account_ruoli_sezioni.md`
+- Create: `execution/db/migrations/009_elenco_unico.sql`, `app/api/sincronizza-persone/route.ts`, `lib/supabase/server.ts`, `execution/domain/accessFromClaims.ts`, `.test.ts`, `app/non-abilitato/page.tsx`
+- Modify: `lib/session.ts:17`, `proxy.ts` (matcher), `execution/db/users.ts`, `app/statistiche/export/route.ts:16`, `app/domande/importa/modello/route.ts:13`, `package.json` (`@supabase/ssr`, `@supabase/supabase-js`, `jose`)
+- Remove (al passaggio, Task 14 step 4): `app/profilo/completa/*`, `app/in-attesa/*`, percorso inviti (`createInvite`/`getInvite`/`deleteInvite` e le pagine che li usano), `lib/auth/server.ts`, `app/accedi/*`, dipendenza `@neondatabase/auth`
+
+**Interfaces:**
+- Consumes: `planSync` (Task 8).
+- Produces: `accessFromClaims(claims: { accesso?: string } | null, profile: Profile | null): "ok" | "accedi" | "/non-abilitato"`; `getSessionUser(): Promise<{ id: string; email: string; personaId: string } | null>` dove `id` è l'id di `app_user` trovato per `persona_id` (tutti i chiamanti continuano a usare `user.id` come id del profilo); `getProfileByPersonaId(personaId: string): Promise<Profile | null>`.
+
+- [ ] **Step 1:** SOP 01: accesso dal sito; profilo per `persona_id`; niente più registrazione "in attesa" né inviti (gli utenti arrivano dall'elenco); ruoli invariati.
+- [ ] **Step 2: Test** `accessFromClaims`: nessun claim → `"accedi"`; `arbitro` + `referee active` → `"ok"`; `arbitro` + `referee disabled` → `"/non-abilitato"` (Review Focus 2); `collaboratore` + `admin active` → `"ok"`; `non_attivo` + `admin active` → `"ok"`; `aspirante` senza profilo → `"/non-abilitato"`; `collaboratore` senza profilo → `"/non-abilitato"`.
+- [ ] **Step 3:** test → falliscono.
+- [ ] **Step 4: Migrazione 009** (sulla branch di prova): `alter table app_user drop constraint app_user_id_fkey;` `alter table app_user add column persona_id uuid unique;` `alter table app_user alter column id set default gen_random_uuid();`. Verifica: il vincolo `app_user_id_fkey` non esiste più.
+- [ ] **Step 5:** implementare. `getSessionUser` con `createServerClient` (`cookieOptions.domain`) e `getClaims()`, poi `getProfileByPersonaId`. `proxy.ts`: senza sessione → `${SITO_URL}/accedi?ritorno=<url>`; il matcher esclude `api/sincronizza-persone`. Endpoint: `SYNC_SECRET_QUIZ`, `planSync`, scritture riga per riga (`insert … on conflict (persona_id) do nothing`, `role='referee'`, `status='active'`, `section_id` dal nome), risposta con gli esiti.
+- [ ] **Step 6:** `npm test && npm run typecheck && npm run build`. Prova in prova: accesso dal sito e ritorno; export statistiche e modello di importazione funzionano con il nuovo id; `curl -X POST …/api/sincronizza-persone` senza segreto → `401`.
+- [ ] **Step 7: Commit** `feat: accesso dal login unico e sincronizzazione con l'elenco`.
+
+---
+
+## Task 10: Risultati — migrazione e sincronizzazione
+
+**Files:** `scoreboard-crv/backend/src/migrazioni/041_elenco_unico.sql`, `scoreboard-crv/api/sincronizza-persone.ts`, `backend/src/auth/sincronizzaPersone.ts` (parte con database)
+
+**Interfaces:**
+- Consumes: `pianoSincronizzazione` (Task 8).
+- Produces: `utenti.persona_id uuid unique`; `sessioni.origine text not null default 'pin' check (origine in ('pin','unico'))`; `applicaSincronizzazione(db: Esecutore, persone: PersonaSync[]): Promise<Esito[]>`.
+
+- [ ] **Step 1: Test** (db di test del backend): `arbitro` nuovo → riga `utenti` con `ruolo='arbitro'`, `username` = email, `attivo=true`, PIN inutilizzabile (hash casuale); seconda chiamata identica → nessuna riga in più; una persona che fallisce (email già usata da altra riga collegata) non impedisce l'inserimento della successiva.
+- [ ] **Step 2:** `npx vitest run` in `backend/` → fallisce.
+- [ ] **Step 3:** migrazione 041 (le due colonne) e `applicaSincronizzazione` (ogni persona nella sua transazione, `ON CONFLICT DO NOTHING`). `api/sincronizza-persone.ts`: funzione separata da `api/index.ts`, `POST` con `SYNC_SECRET_RISULTATI`, JSON con stato HTTP vero.
+- [ ] **Step 4:** `npx vitest run && npx tsc --noEmit -p .` in `backend/`; l'agente `revisore-migrazioni` rilegge la 041.
+- [ ] **Step 5: Commit** `feat: collegamento all'elenco unico e sincronizzazione`.
+
+---
+
+## Task 11: Risultati — accesso dal login unico
+
+**Files:**
+- Create: `backend/src/auth/passUnico.ts`, `.test.ts`, `backend/src/azioni/accessoUnico.ts`, `.test.ts`, `frontend/src/sessioneUnica.js`, `frontend/src/components/AvvisoNuovoIndirizzo.jsx`
+- Modify: `backend/src/http/registro.ts`, `backend/src/http/permessi.ts` (`accessoUnico` tra le scritture pubbliche), `backend/src/auth/sessioni.ts` (`creaSessione` accetta `origine`), `backend/package.json` (`jose`), `frontend/src/pages/Login.jsx`, `frontend/src/context/AuthContext.jsx`, `frontend/src/api/client.js`, `frontend/package.json`, `vercel.json` (CSP: `connect-src` aggiunge l'URL Supabase), variabili `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_COOKIE_DOMAIN`, `VITE_SITO_URL` (Preview e Production distinte), indirizzi scritti nel codice (`Incorpora.jsx`, `RaccoltaDisponibilita.jsx`, `AdozioneArbitri.jsx`, `public/sitemap.xml`), `e2e/`
+
+**Interfaces:**
+- Produces:
+  - `verificaPass(token: string, conf: { supabaseUrl: string }): Promise<{ sub: string; persona_id: string | null; accesso: string } | null>` (`createRemoteJWKSet` a livello di modulo)
+  - `puoEntrare(utente: { ruolo: string; attivo: boolean; capo_sezione: boolean } | null, accesso: string): boolean`
+  - azione `accessoUnico` `{ accessToken: string }` → stessa risposta del `login` attuale; sessione con `origine = 'unico'`
+  - frontend `leggiPassCondiviso(): Promise<string | null>` (client browser `@supabase/ssr` con `cookieOptions.domain`, che rinnova da solo)
+
+- [ ] **Step 1: Test** `puoEntrare`: `arbitro` attivo + `arbitro` → `true`; `arbitro` non attivo + `arbitro` → `false` (Review Focus 2); `arbitro` attivo + `non_attivo` → `false`; `arbitro` capo sezione attivo + `non_attivo` → `true`; `admin` attivo + `collaboratore` → `true`; `designatore` attivo + `non_attivo` → `true` (Review Focus 4); `null` → `false`.
+- [ ] **Step 2: Test** `accessoUnico`: pass valido di persona collegata → token e riga `sessioni` con `origine='unico'`; pass non valido → `UNAUTHORIZED` nel formato di oggi.
+- [ ] **Step 3:** test → falliscono.
+- [ ] **Step 4:** implementare. Su `risultati.crarbitrirugbyveneto.eu`: Login chiama `leggiPassCondiviso()`; con pass → `accessoUnico` → sessione salvata come oggi; senza → redirect a `${VITE_SITO_URL}/accedi?ritorno=…`. Link secondario "Accedi con il PIN". All'avvio chiude la sessione locale solo se è `origine='unico'` e il pass condiviso non c'è più. Su `scoreboard-crv.vercel.app`: Login mostra `AvvisoNuovoIndirizzo` (pulsante a `risultati.crarbitrirugbyveneto.eu/installa`) e il PIN; pagine pubbliche invariate.
+- [ ] **Step 5:** `npx vitest run` (frontend e backend), `npx oxlint src`, `npx tsc --noEmit -p .`, `npx playwright test` (`executablePath: '/opt/pw-browsers/chromium'`), con due prove nuove: "accesso con pass condiviso" e "pass scaduto, sessione rinnovabile → si resta dentro".
+- [ ] **Step 6:** prova su iPhone vero: app installata da `risultati.prova…`, primo accesso col **codice**, chiusura e riapertura dell'app → si resta dentro.
+- [ ] **Step 7: Commit** `feat: accesso con il login unico del comitato`.
+
+---
+
+## Task 12: Referto — su Vercel, riservato agli arbitri
+
+**Files:** `referto-arbitrale/vercel.json`, `middleware.js`, `tools/pass.js`, `test/pass.test.js`; modify `sw.js`, `package.json` (`jose`); delete al passaggio `CNAME`
+
+**Interfaces:**
+- Produces: `leggiAccessToken(cookieHeader: string, ref: string): string | null` (cookie `sb-<ref>-auth-token`, anche a pezzi `.0`, `.1`…, con prefisso `base64-`).
+
+- [ ] **Step 1: Test:** cookie intero; a due pezzi; prefisso `base64-`; assente → `null`; JSON rotto → `null`.
+- [ ] **Step 2:** `npm test` → fallisce.
+- [ ] **Step 3:** `middleware.js` (Vercel Routing Middleware) su `/` e `/index.html`: verifica il pass con jose; non `arbitro` → `${SITO_URL}/accedi?ritorno=…` (o messaggio se `non_attivo`). `sw.js` con `VERSION = 'referto-v17'`: le navigazioni vanno prima in rete; la copia di `index.html` in cache si aggiorna solo con risposte `ok` e non reindirizzate; offline si apre la copia in cache. `./` esce dalla lista dei file salvati all'installazione.
+- [ ] **Step 4:** `npm test` e `node tools/e2e.mjs /tmp`. Prova manuale in prova: online senza accesso → sito; con accesso → referto; offline → referto dalla cache; con un telefono che aveva la v16, alla prima apertura online la v17 si installa e la protezione vale.
+- [ ] **Step 5: Commit** `feat: referto riservato agli arbitri, ospitato su Vercel`.
+
+---
+
+## Task 13: Caricamento dell'elenco e casi dubbi
+
+**Files (repo sito):** `scripts/carica-elenco.ts`, `scripts/abbinamento.ts`, `.test.ts`
+
+**Interfaces:**
+- Produces: `abbina(righe: Riga[]): { persone: PersonaDaCreare[]; dubbi: { tipo: "email_personale" | "stato_in_disaccordo" | "doppione" | "solo_quiz" | "senza_email" | "senza_email_federale"; righe: string[] }[] }`, con `Riga = { app: "risultati" | "quiz" | "corsi"; id: string; email: string | null; nome: string; cognome: string; sezione: string | null; attivo: boolean; ruolo: string; capo_sezione?: boolean }`; `PersonaDaCreare` ha `accesso` = `arbitro` (riga arbitro attiva o capo sezione), `collaboratore` (personale), `non_attivo` (arbitro non attivo), `aspirante` (solo Corsi).
+
+- [ ] **Step 1: Test:** stessa email (maiuscole diverse) in Risultati e Quiz → una persona con due collegamenti; attivo in Quiz e non in Risultati → `stato_in_disaccordo`; due righe Risultati con la stessa email → `doppione`; riga solo Quiz con email non `@federugby.it` → `solo_quiz`; riga senza email → `senza_email` (nessuna persona creata); admin di Risultati → `collaboratore`; capo sezione non attivo → `arbitro`; nessuna decisione automatica sui dubbi.
+- [ ] **Step 2:** test → falliscono.
+- [ ] **Step 3:** implementare. `--prepara`: legge i tre database in sola lettura e scrive `.tmp/dubbi.csv` (fuori dal repo, mai in chat). `--applica decisioni.csv`: crea persone e account (`createUser({ email, email_confirm: true })`, `persona.utente_id`), imposta `accesso`, scrive **solo** in Supabase i collegamenti `risultati_utente_id`/`quiz_utente_id` (le app scrivono il loro `persona_id` alla prima sincronizzazione). Rilanciato, non duplica nulla.
+- [ ] **Step 4:** test → passano. Prova completa su copie fresche: conteggi (persone per accesso, collegamenti, dubbi per tipo), nessun errore.
+- [ ] **Step 5: Commit** `feat: caricamento dell'elenco unico`.
+
+---
+
+## Task 14: Passaggi in produzione
+
+Una app alla volta, nel suo momento tranquillo. Prima di ogni passaggio: prova generale sulla branch di prova rinfrescata (`reset_from_parent`).
+
+- [ ] **Step 1 — Elenco:** migrazione di Corsi (Task 1) in produzione e hook attivo; copia completa Supabase (`pg_dump` degli schemi `auth` e `public`, file fuori dal repo); `carica-elenco --prepara`; Riccardo decide i dubbi; `--applica`. Verifica: persone `arbitro` = arbitri attivi + capi sezione di Risultati ± dubbi decisi. Interruttori di sincronizzazione **spenti**.
+- [ ] **Step 2 — Sito e Corsi:** sito su `crarbitrirugbyveneto.eu`; Task 7; Riccardo entra dal sito e arriva in Corsi; la segreteria prova a cambiare un accesso e viene rifiutata.
+- [ ] **Step 3 — Quiz** (tra due finestre di quiz ufficiale): backup Neon; migrazione 009; deploy; `SYNC_QUIZ_ATTIVA=true` e "Invia ora" (verifica: tutti `collegata`/`invariata`, dubbi risolti); 2-3 arbitri provano; poi rimozioni del Task 9 in un commit separato.
+- [ ] **Step 4 — Risultati** (martedì o mercoledì): backup Neon; merge su main su richiesta (skill `/chiudi-pr`); 041 applicata in `migrazioni`; `SYNC_RISULTATI_ATTIVA=true` e "Invia ora"; 2-3 arbitri provano (uno con iPhone); annuncio con istruzioni per reinstallare.
+- [ ] **Step 5 — Referto:** CNAME `referto` da GitHub Pages a Vercel; togliere `CNAME` dal repo; prova online/offline su telefono.
+- [ ] **Step 6 — Spegnimento del PIN** (piano separato): quando le misure del Task 0 step 8 sono buone, la prova su iPhone è passata e nessun arbitro attivo entra più solo col PIN (conteggio delle sessioni `origine='pin'` negli ultimi 14 giorni).
+
+**Ritorno indietro:** vale per il **programma** (*Instant Rollback* di Vercel, pochi minuti). Per i **dati**: le migrazioni 009/041 aggiungono colonne e la versione precedente continua a funzionare; Quiz, dopo le rimozioni del Task 9, non torna più a Neon Auth; account creati, email cambiate e righe inserite dalla sincronizzazione si annullano solo dalla copia completa dello step 1.
