@@ -1,0 +1,56 @@
+import { redirect } from "next/navigation";
+import { Avviso } from "@/componenti/avviso";
+import { ModuloAccesso } from "./modulo-accesso";
+import { DURATA_LINK } from "@/lib/auth";
+import { configServer } from "@/lib/config";
+import { ritornoSicuro } from "@/lib/ritorno";
+import { clientServer } from "@/lib/supabase/server";
+
+export const metadata = { title: "Accedi", robots: { index: false, follow: false } };
+
+const MESSAGGI: Record<string, string> = {
+  link_scaduto:
+    `Il link non è più valido: vale ${DURATA_LINK} e può essere usato una sola volta. Richiedine uno nuovo.`,
+  link_incompleto:
+    "Il link sembra incompleto. Può succedere se il programma di posta lo ha spezzato: prova a richiederne uno nuovo.",
+  google_annullato: "Accesso con Google interrotto. Puoi riprovare o usare il codice via email.",
+  google_fallito:
+    "L'accesso con Google non è riuscito. Riprova, oppure entra con il codice via email.",
+};
+
+export default async function PaginaAccesso({
+  searchParams,
+}: {
+  searchParams: Promise<{ errore?: string; ritorno?: string }>;
+}) {
+  const parametri = await searchParams;
+  // Il ritorno lo può scrivere chiunque: si filtra qui, una volta, e il
+  // resto della pagina riceve solo il valore già sicuro.
+  const ritorno = ritornoSicuro(parametri.ritorno ?? null, configServer().SITO_URL);
+
+  // Già dentro (anche con la sessione da rinnovare): niente modulo.
+  const supabase = await clientServer();
+  const { data } = await supabase.auth.getClaims();
+  if (data?.claims) redirect(ritorno);
+
+  const avviso = parametri.errore ? MESSAGGI[parametri.errore] : undefined;
+
+  return (
+    <main className="mx-auto max-w-md px-4 py-12">
+      <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-oro" />
+      <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">Accedi</h1>
+      <p className="mt-3 leading-relaxed text-zinc-600">
+        Inserisci la tua email: ti mandiamo un codice da digitare. Non serve
+        nessuna password, e lo stesso accesso vale per tutte le app del Comitato.
+      </p>
+
+      {avviso && (
+        <div className="mt-6">
+          <Avviso tono="attenzione">{avviso}</Avviso>
+        </div>
+      )}
+
+      <ModuloAccesso ritorno={ritorno} durata={DURATA_LINK} />
+    </main>
+  );
+}
