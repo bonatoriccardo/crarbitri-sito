@@ -105,11 +105,13 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
   - `cambiaEmailAccesso(personaId: string, nuovaEmail: string, conferma: { unisci: boolean }): Promise<{ ok: true } | { ok: false; motivo: string; serveConferma?: true }>`: con `unisci` serve `conferma.unisci = true` (mai in automatico); usa `updateUserById(utente_id, { email, email_confirm: true })`, aggiorna `persona.email`, sposta la vecchia in `email_personale` se vuota, avvisa entrambi gli indirizzi con `inviaEmail`.
   - `trovaAccountPerEmail(email: string): Promise<{ id: string } | null>` (lettura a pagine; sostituisce `listUsers` limitato a 1000 in `cancellaUtenza`).
 
-- [ ] **Step 1: Test** (`elenco-unico.test.ts`): stessa email con maiuscole diverse → `invariata`; nessun account → `cambia`; account senza storico → `unisci`; account con storico → `bloccato`; `motiviPerNonCancellare({ risultati_utente_id: "u1", quiz_utente_id: null })` → `["presente in Risultati"]`; entrambi nulli → `[]`.
-- [ ] **Step 2:** `npm test` → falliscono.
-- [ ] **Step 3:** implementare. Ogni eliminazione di account o persona (`cancellaPersona`, `cancellaAccesso`, `cancellaUtenza`, l'unione) rifiuta se `motiviPerNonCancellare` non è vuoto: "Questa persona esiste anche in: … Cancellala prima lì." Nella route `PATCH` delle persone, un cambio di email passa da `cambiaEmailAccesso` (solo admin); la segreteria riceve "Il cambio dell'email di accesso lo fa l'amministratore." `data_nascita` facoltativa nello schema della route (resta obbligatoria nell'iscrizione).
-- [ ] **Step 4:** `npm test && npx tsc --noEmit` → passano.
-- [ ] **Step 5: Commit** `feat: cambio email di accesso e cancellazioni protette`.
+- [x] **Step 1: Test** (`elenco-unico.test.ts`): stessa email con maiuscole diverse → `invariata`; nessun account → `cambia`; account senza storico → `unisci`; account con storico → `bloccato`; `motiviPerNonCancellare({ risultati_utente_id: "u1", quiz_utente_id: null })` → `["presente in Risultati"]`; entrambi nulli → `[]`.
+- [x] **Step 2:** `npm test` → falliscono.
+- [x] **Step 3:** implementare. Ogni eliminazione di account o persona (`cancellaPersona`, `cancellaAccesso`, `cancellaUtenza`, l'unione) rifiuta se `motiviPerNonCancellare` non è vuoto: "Questa persona esiste anche in: … Cancellala prima lì." Nella route `PATCH` delle persone, un cambio di email passa da `cambiaEmailAccesso` (solo admin); la segreteria riceve "Il cambio dell'email di accesso lo fa l'amministratore." `data_nascita` facoltativa nello schema della route (resta obbligatoria nell'iscrizione).
+- [x] **Step 4:** `npm test && npx tsc --noEmit` → passano.
+- [x] **Step 5: Commit** `feat: cambio email di accesso e cancellazioni protette`.
+
+**Stato (1/12, sulla stessa PR #17 di Corsi):** fatto e rivisto. «Storico» di un account = ha un profilo di back-office o una persona collegata: l'unione vale solo per account vuoti, sempre con conferma esplicita. Le cancellazioni rifiutano se la persona è collegata a Risultati o Quiz (tutti i percorsi). La segreteria può ancora salvare l'anagrafica; se cambia l'email riceve «lo fa l'amministratore». Da fare nel Task 3: il pulsante «Confermi l'unione?» nella schermata (oggi il server chiede la conferma ma il modulo non ha il pulsante). Da decidere: testo definitivo dell'avviso di cambio email; con `data_nascita` vuota l'età risulta maggiorenne (nessun errore). Non verificato con account veri.
 
 ---
 
