@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { indirizzoDaTitolo, paragrafi, urlFoto, dataArticolo } from "./articoli.ts";
+import { indirizzoDaTitolo, prossimoIndirizzo, paragrafi, urlFoto, dataArticolo } from "./articoli.ts";
 
 test("indirizzo dal titolo", () => {
   assert.equal(indirizzoDaTitolo("Più arbitri a Rovigo!"), "piu-arbitri-a-rovigo");
@@ -23,4 +23,10 @@ test("url foto e data", () => {
   assert.match(urlFoto("a/b.jpg"), /\/storage\/v1\/object\/public\/articoli\/a\/b\.jpg$/);
   assert.equal(dataArticolo("2026-12-02T10:00:00Z"), "2 dicembre 2026");
   assert.equal(dataArticolo(null), "");
+});
+
+test("indirizzo già usato", () => {
+  assert.equal(prossimoIndirizzo("a", []), "a");
+  assert.equal(prossimoIndirizzo("a", ["a"]), "a-2");
+  assert.equal(prossimoIndirizzo("a", ["a", "a-2"]), "a-3");
 });

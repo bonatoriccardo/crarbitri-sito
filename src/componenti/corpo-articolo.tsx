@@ -1,4 +1,4 @@
-import { paragrafi } from "@/lib/articoli";
+import { paragrafi } from "@/lib/testo-articolo";
 
 // Solo elementi React: il testo dell'articolo non diventa mai HTML.
 export function CorpoArticolo({ testo }: { testo: string }) {
