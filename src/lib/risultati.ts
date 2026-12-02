@@ -18,7 +18,9 @@ function solo<T>(o: Record<string, unknown>, campi: readonly string[]): T {
 }
 
 export async function leggi<T>(azione: string, parametri: Record<string, string> = {}): Promise<T | null> {
-  const base = process.env.RISULTATI_URL; // opzionale: senza, la pagina mostra «Dati non disponibili»
+  // RISULTATI_DATI_URL: da dove leggere i dati, se diverso dall'app aperta da /area
+  // (sulla prova: Risultati di prova è protetto, i dati pubblici si leggono da quello vero).
+  const base = process.env.RISULTATI_DATI_URL || process.env.RISULTATI_URL; // senza: «Dati non disponibili»
   if (!base) return null;
   try {
     const url = `${base.replace(/\/$/, "")}/api?${new URLSearchParams({ action: azione, ...parametri })}`;

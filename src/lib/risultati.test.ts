@@ -22,6 +22,16 @@ test("leggi dà null senza RISULTATI_URL", async () => {
   assert.equal(await leggi("matches"), null);
 });
 
+test("leggi preferisce RISULTATI_DATI_URL a RISULTATI_URL", async () => {
+  let chiesto = "";
+  finto(async () => json({ success: true, data: [] }));
+  globalThis.fetch = (async (u: string) => { chiesto = u; return json({ success: true, data: [] }); }) as typeof fetch;
+  process.env.RISULTATI_DATI_URL = "https://dati.example/";
+  await leggi("matches");
+  delete process.env.RISULTATI_DATI_URL;
+  assert.ok(chiesto.startsWith("https://dati.example/api?action=matches"), chiesto);
+});
+
 test("partite scarta i campi non ammessi", async () => {
   finto(async () => json({ success: true, data: [{ id: "1", stato: "giocata", emailArbitro: "a@b.it", nomeArbitro: "M R" }] }));
   const r = await partite();
