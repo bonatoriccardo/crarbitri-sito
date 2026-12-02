@@ -110,7 +110,7 @@ Rimandato (Riccardo, 2/12): in questa fase il sito non ha nulla di Instagram. Qu
 
 ## 10. Dati e sicurezza
 
-- Risultati si legge dalla sua API pubblica (indirizzo in una variabile `RISULTATI_API_URL`, lato server). Si usano solo i campi elencati al §4, anche se l'API ne desse altri.
+- Risultati si legge dalla sua API pubblica (`{RISULTATI_URL}/api`, la variabile che il sito ha già, lato server). Si usano solo i campi elencati al §4, anche se l'API ne desse altri.
 - Cache delle pagine con dati di Risultati: alcuni minuti, così il sabato il sito non pesa su Risultati.
 - Nessun dato oltre a quelli elencati al §4 lascia il server.
 - La nuova tabella e la colonna in Supabase si provano prima su `crarbitri-prova`; in produzione con consenso di Riccardo e backup prima.
