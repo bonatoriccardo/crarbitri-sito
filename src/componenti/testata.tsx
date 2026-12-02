@@ -7,8 +7,9 @@ export async function Testata() {
   let connesso = false;
   try {
     const supabase = await clientServer();
-    const { data } = await supabase.auth.getUser();
-    connesso = !!data.user;
+    // getSession legge il cookie senza rete: qui serve solo l'etichetta; i controlli di sicurezza stanno in /area (getUser).
+    const { data } = await supabase.auth.getSession();
+    connesso = !!data.session;
   } catch {
     // Variabili mancanti o Supabase che non risponde: la testata mostra «Accedi».
   }
@@ -28,7 +29,7 @@ export async function Testata() {
         </nav>
         <a
           href={connesso ? "/area" : "/accedi"}
-          className={`shrink-0 rounded bg-oro px-4 py-2 font-semibold text-white hover:opacity-90 ${focus}`}
+          className={`shrink-0 rounded bg-oro px-4 py-2 font-semibold text-blu-scuro hover:opacity-90 ${focus}`}
         >
           {connesso ? "Le mie app" : "Accedi"}
         </a>
