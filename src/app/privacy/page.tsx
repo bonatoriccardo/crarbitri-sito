@@ -67,8 +67,8 @@ export default function Privacy() {
       testo: [
         "Ci appoggiamo a fornitori tecnici nominati responsabili del trattamento: il servizio di banca dati e archivio " +
           "(Supabase, server in Germania), il servizio che ospita il sito e le app (Vercel, esecuzione in Europa) e, per " +
-          "alcune app, Neon (banca dati). Non usano i dati per scopi propri e sono vincolati da un accordo sul trattamento.",
-        "Le email partono dalla casella di posta federale.",
+          "alcune app, Neon (banca dati) e Sentry (errori tecnici, senza dati personali). Non usano i dati per scopi propri e sono vincolati da un accordo sul trattamento.",
+        "Le email con i codici di accesso partono dalla casella Gmail del Comitato (Google, servizio di posta).",
       ],
     },
     {
@@ -101,10 +101,29 @@ export default function Privacy() {
       ],
     },
     {
-      titolo: "Da integrare con l'informativa di Quiz",
+      titolo: "Risultati",
       testo: [
-        "[Segnaposto] Qui va il testo dell'informativa di Quiz (dati dei tentativi, risultati, statistiche per sezione), " +
-          "che non è ancora stato unito a questo.",
+        "Per gli arbitri: designazioni, disponibilità dichiarate, risultati e referti inseriti, numero di telefono " +
+          "(che inserisci tu, visibile a designatori e amministratori) e, se le attivi, le notifiche sul telefono. " +
+          "Risultati, classifiche e calendari delle partite sono pubblici, come oggi; i dati personali degli arbitri no.",
+        "Gli errori tecnici dell'app vengono registrati senza dati personali, solo per correggerli.",
+      ],
+    },
+    {
+      titolo: "Quiz",
+      testo: [
+        "Risposte date, data e ora di consegna, punteggi e statistiche per persona, sezione, regione e stagione. " +
+          "Ogni arbitro vede i propri risultati e solo la media anonima della sua sezione; i responsabili di sezione " +
+          "vedono i risultati della loro sezione, il responsabile tecnico tutti. Per autori e responsabili: le domande " +
+          "scritte o approvate, con il loro nome.",
+      ],
+    },
+    {
+      titolo: "Referto",
+      testo: [
+        "Il referto che compili, lo storico e gli allegati restano sul tuo dispositivo: il Comitato non li riceve né li " +
+          "conserva. Se scegli di collegare Google Drive, i referti vanno nella cartella «Referti arbitrali» del tuo Drive, " +
+          "con un permesso che vede solo i file creati dall'app. Il sito controlla soltanto che tu sia un arbitro in attività.",
       ],
     },
   ];
