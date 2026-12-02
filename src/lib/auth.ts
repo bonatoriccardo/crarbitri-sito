@@ -31,7 +31,7 @@ import { ritornoSicuro } from "@/lib/ritorno";
  * questa costante scrive soltanto cio' che l'email promette a chi legge.
  * (Nel progetto di prova il pannello accetta al massimo 24 ore.)
  */
-export const DURATA_LINK = "48 ore";
+export const DURATA_LINK = "24 ore"; // il massimo del pannello Supabase in prova; in produzione vale di più, 24 resta vero
 
 /**
  * Genera un link di accesso monouso.
