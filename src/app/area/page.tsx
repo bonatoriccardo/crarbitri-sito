@@ -55,9 +55,6 @@ export default async function Area() {
           Esci
         </button>
       </form>
-      <footer className="mt-12 border-t border-zinc-200 pt-4 text-sm text-zinc-500">
-        <a className="underline" href="/privacy">Informativa privacy</a>
-      </footer>
     </main>
   );
 }

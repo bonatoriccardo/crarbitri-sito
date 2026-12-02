@@ -5,6 +5,8 @@ import "@fontsource/barlow/600.css";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
 import "./globals.css";
+import { Testata } from "@/componenti/testata";
+import { PiePagina } from "@/componenti/pie-pagina";
 
 export const metadata: Metadata = {
   title: "Comitato Regionale Arbitri Rugby Veneto",
@@ -19,7 +21,11 @@ export default async function Layout({ children }: { children: React.ReactNode }
   await connection();
   return (
     <html lang="it">
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        <Testata />
+        {children}
+        <PiePagina />
+      </body>
     </html>
   );
 }

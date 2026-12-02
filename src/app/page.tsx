@@ -11,9 +11,6 @@ export default function Home() {
       >
         Accedi
       </a>
-      <p className="text-sm text-zinc-500">
-        <a className="underline" href="/privacy">Informativa privacy</a>
-      </p>
     </main>
   );
 }
