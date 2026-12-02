@@ -175,6 +175,8 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 
 **Prova dal vivo (2/12, mattina), parziale:** email con codice dalla Gmail del Comitato arrivata quasi subito su @federugby.it; accesso su `prova.` riuscito; da «le mie app» a `corsi.prova.` senza nuovo codice (sessione condivisa ok). Nella prova Corsi è vuota: Riccardo è stato reso admin solo lì con una riga in `profilo_utente`. Restano: partenza da `corsi.prova…/area`, Quiz di prova, rinnovo dopo un'ora, Google. Inciampi risolti: su Dynadot mancavano apex, www, corsi, prova, *.prova (rimessi; il modulo salva tutta la lista, quindi chiudere senza salvare se si guarda soltanto); certificati emessi a mano da Vercel; prima password per app rifiutata da Gmail (rifatta). Le anteprime Vercel chiedono il login Vercel: lasciato così, i dati di prova sono veri.
 
+**Prova dal vivo (2/12, tarda mattina), completata:** Quiz di prova: entrata dal login unico, Riccardo collegato nella copia Neon di prova. Risultati di prova (`risultati.prova.`): l'integrazione Neon-Vercel collega sempre l'anteprima al suo branch Neon `preview/claude/tender-albattani-r5emnz` (le variabili per branch non lo scavalcano); quel branch è stato riportato ai dati del giorno, con la 041 e Riccardo collegato. Entrata automatica: chi è già entrato dal sito è riconosciuto all'apertura, senza premere «Accedi» (richiesta di Riccardo, PR #109). Accesso con Google: riuscito, agganciato allo stesso account (nessun doppione). Referto di prova (`referto.prova.`, nuovo progetto Vercel `referto-arbitrale`): si apre per il collaboratore; senza pass rimanda a `/accedi`. Resta da provare: il rinnovo dopo un'ora.
+
 ---
 
 ## Task 6: Sito — le mie app, informativa
