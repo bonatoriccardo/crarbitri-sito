@@ -20,7 +20,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 ## Decisioni prese (non riaprirle senza un motivo nuovo)
 1. Gli account e l'elenco unico stanno in Supabase, nel progetto di Corsi. Le app tengono i loro dati dove sono. Scartati: Neon Auth al centro (Corsi usa a fondo Supabase) ed elenco dentro Risultati.
 2. Il login è una pagina del sito, non di Corsi. Il sito è una piccola app Next.js che dopo l'accesso mostra a ciascuno le sue app.
-3. Accesso, con quattro valori: aspirante (vede Corsi), arbitro (Risultati, Quiz, Referto, Corsi), collaboratore (addetto stampa, designatori, commissione: Risultati, Quiz, Corsi, con il ruolo che hanno in ogni app), non attivo. È distinto dallo "stato di attività" che Corsi già usa per i report dei corsi.
+3. Accesso, con quattro valori: aspirante (vede Corsi), arbitro (Risultati, Quiz, Referto, Corsi), collaboratore (addetto stampa, designatori, commissione: Risultati, Quiz, Referto, Corsi, con il ruolo che hanno in ogni app; Referto perché arbitrano ancora, deciso il 2/12), non attivo. È distinto dallo "stato di attività" che Corsi già usa per i report dei corsi.
 4. Avere la tessera FIR non rende arbitro: lo stato lo decide Riccardo.
 5. Una persona ha un solo account e la sua email di accesso può cambiare (aspirante che riceve la federale): cambio fatto da Riccardo, avviso a entrambi gli indirizzi. Unire due account solo con la conferma di Riccardo.
 6. I ruoli delle app (admin, designatore, autore, responsabile di sezione, back-office) restano in ogni app. I capi sezione restano attivi anche se fuori ruolo.

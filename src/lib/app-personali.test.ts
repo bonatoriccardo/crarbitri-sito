@@ -14,8 +14,8 @@ const nomi = (a: Parameters<typeof appPerAccesso>[0], urls = URL_APP) =>
 test("arbitro: Risultati, Quiz, Referto, Corsi", () => {
   assert.deepEqual(nomi("arbitro"), ["Risultati", "Quiz", "Referto", "Corsi"]);
 });
-test("collaboratore: Risultati, Quiz, Corsi", () => {
-  assert.deepEqual(nomi("collaboratore"), ["Risultati", "Quiz", "Corsi"]);
+test("collaboratore: come l'arbitro, Referto compreso (arbitrano ancora)", () => {
+  assert.deepEqual(nomi("collaboratore"), ["Risultati", "Quiz", "Referto", "Corsi"]);
 });
 test("aspirante: solo Corsi", () => assert.deepEqual(nomi("aspirante"), ["Corsi"]));
 test("non attivo e senza accesso: nessuna app", () => {

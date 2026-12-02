@@ -50,7 +50,7 @@ passa a **un solo account per persona** e **un solo elenco** gestito da Riccardo
 | Pubblico, senza accesso | tutti | home del sito, Risultati (partite, classifiche, notifiche squadre), pagina pubblica dei corsi |
 | Aspiranti | chiunque si registra con un'email | Corsi (iscrizione, area personale) |
 | Arbitri | chi Riccardo segna come "arbitro" | area arbitri di Risultati, Quiz, Referto, Corsi |
-| Collaboratori | attivi nel comitato ma non arbitri (addetto stampa, designatori, commissione) | Risultati, Quiz, Corsi, ciascuna con il ruolo locale che l'app gli dà; senza ruolo, l'app risponde "non abilitato" |
+| Collaboratori | attivi nel comitato ma non arbitri (addetto stampa, designatori, commissione) | Risultati, Quiz, Referto, Corsi, ciascuna con il ruolo locale che l'app gli dà; senza ruolo, l'app risponde "non abilitato". Referto perché i collaboratori arbitrano ancora (deciso da Riccardo il 2/12/2026) |
 | Non attivi | fuori ruolo, smesso | nulla di riservato; lo storico resta |
 
 Il campo **accesso** (aspirante / arbitro / collaboratore / non attivo) è distinto
