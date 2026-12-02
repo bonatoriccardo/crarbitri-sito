@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { indirizzoDaTitolo, prossimoIndirizzo } from "@/lib/articoli";
+import { SEZIONI } from "@/lib/contenuti";
 import { clientServer } from "@/lib/supabase/server";
 
 type Esito = { errore?: string; id?: string };
@@ -86,5 +87,37 @@ export async function eliminaArticolo(id: string): Promise<Esito> {
   const { data, error } = await r.supabase.from("articolo").delete().eq("id", id).eq("stato", "bozza").select("id");
   if (error || !data?.length) return { errore: "Non è stato possibile eliminare. Riprova." };
   tutti();
+  return {};
+}
+
+const schemaNazionale = z.object({
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data non valida.").refine((d) => !isNaN(Date.parse(d)), "Data non valida."),
+  campionato: z.string().trim().min(1, "Scrivi il campionato.").max(120, "Campionato troppo lungo."),
+  partita: z.string().trim().min(1, "Scrivi la partita.").max(200, "Partita troppo lunga."),
+  ruolo: z.string().trim().min(1, "Scrivi il ruolo.").max(60, "Ruolo troppo lungo."),
+  arbitro: z.string().trim().min(1, "Scrivi l'arbitro.").max(120, "Nome dell'arbitro troppo lungo."),
+  sezione: z.string().refine((v) => SEZIONI.some((x) => x.nome === v), "Scegli la sezione."),
+});
+
+const nazionaliAggiorna = () => { revalidatePath("/designazioni"); revalidatePath("/redazione"); };
+
+export async function salvaNazionale(dati: FormData): Promise<Esito> {
+  const r = await redattore();
+  if (!r) return { errore: NO };
+  const letto = schemaNazionale.safeParse(Object.fromEntries(["data", "campionato", "partita", "ruolo", "arbitro", "sezione"].map((k) => [k, dati.get(k) ?? ""])));
+  if (!letto.success) return { errore: letto.error.issues[0]?.message ?? "Dati non validi." };
+  const { error } = await r.supabase.from("designazione_nazionale").insert(letto.data);
+  if (error) return { errore: "Non è stato possibile salvare. Riprova." };
+  nazionaliAggiorna();
+  return {};
+}
+
+export async function eliminaNazionale(id: string): Promise<Esito> {
+  const r = await redattore();
+  if (!r) return { errore: NO };
+  if (!uuid.safeParse(id).success) return { errore: "Designazione non valida." };
+  const { data, error } = await r.supabase.from("designazione_nazionale").delete().eq("id", id).select("id");
+  if (error || !data?.length) return { errore: "Non è stato possibile eliminare. Riprova." };
+  nazionaliAggiorna();
   return {};
 }

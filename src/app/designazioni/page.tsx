@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DatiNonDisponibili } from "@/componenti/dati-non-disponibili";
 import { RigaPartita } from "@/componenti/riga-partita";
+import { nazionali } from "@/lib/nazionali";
 import { dataIt, raggruppa } from "@/lib/partita";
 import { nellaSettimana, partite, settimana } from "@/lib/risultati";
 
@@ -16,6 +17,7 @@ export default async function Designazioni({ searchParams }: { searchParams: Pro
   const s = settimana(valida ? new Date(`${chiesta}T12:00:00Z`) : new Date());
   const tutte = await partite();
   const gare = tutte && nellaSettimana(tutte, s);
+  const naz = await nazionali(s);
   const giorni = raggruppa(gare ?? [], (p) => p.data);
   const freccia = "rounded border border-zinc-300 px-3 py-1 text-blu underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
   return (
@@ -36,7 +38,20 @@ export default async function Designazioni({ searchParams }: { searchParams: Pro
           </div>
         ))}
       </section>
-      {/* Task 8: qui va il blocco «Nazionali». */}
+      <section className="mt-10">
+        <h2 className="font-titoli text-2xl font-bold uppercase text-blu-scuro">Nazionali</h2>
+        {naz === null ? <DatiNonDisponibili /> : naz.length === 0 ? <p className="mt-3 text-zinc-700">Nessuna designazione nazionale questa settimana.</p> : (
+          <ul className="mt-3 grid gap-3">
+            {naz.map((n) => (
+              <li key={n.id} className="rounded border border-zinc-300 p-3">
+                <p className="text-sm capitalize text-zinc-600">{dataIt(n.data)} · {n.campionato}</p>
+                <p className="font-semibold text-blu-scuro">{n.partita}</p>
+                <p className="text-zinc-700">{n.ruolo}: {n.arbitro} ({n.sezione})</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }
