@@ -1,0 +1,25 @@
+import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Comitato Regionale Arbitri Rugby Veneto",
+  description: "Accesso unico alle app del Comitato Regionale Arbitri Rugby Veneto.",
+};
+
+export const viewport: Viewport = { themeColor: "#002060" };
+
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  // Pagine sempre dinamiche: il contrassegno della politica dei contenuti
+  // (proxy.ts) cambia a ogni richiesta e Next lo applica solo così.
+  await connection();
+  return (
+    <html lang="it">
+      <body className="min-h-screen">{children}</body>
+    </html>
+  );
+}

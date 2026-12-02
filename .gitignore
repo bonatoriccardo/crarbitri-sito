@@ -1,0 +1,14 @@
+# Segreti: mai nel repository
+.env
+.env.*
+!.env.esempio
+
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.DS_Store
+
+# File di lavoro con dati personali (script di caricamento)
+.tmp/

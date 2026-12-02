@@ -20,7 +20,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 ## Decisioni prese (non riaprirle senza un motivo nuovo)
 1. Gli account e l'elenco unico stanno in Supabase, nel progetto di Corsi. Le app tengono i loro dati dove sono. Scartati: Neon Auth al centro (Corsi usa a fondo Supabase) ed elenco dentro Risultati.
 2. Il login è una pagina del sito, non di Corsi. Il sito è una piccola app Next.js che dopo l'accesso mostra a ciascuno le sue app.
-3. Accesso, con quattro valori: aspirante (vede Corsi), arbitro (Risultati, Quiz, Referto, Corsi), collaboratore (addetto stampa, designatori, commissione: Risultati, Quiz, Corsi, con il ruolo che hanno in ogni app), non attivo. È distinto dallo "stato di attività" che Corsi già usa per i report dei corsi.
+3. Accesso, con quattro valori: aspirante (vede Corsi), arbitro (Risultati, Quiz, Referto, Corsi), collaboratore (addetto stampa, designatori, commissione: Risultati, Quiz, Referto, Corsi, con il ruolo che hanno in ogni app; Referto perché arbitrano ancora, deciso il 2/12), non attivo. È distinto dallo "stato di attività" che Corsi già usa per i report dei corsi.
 4. Avere la tessera FIR non rende arbitro: lo stato lo decide Riccardo.
 5. Una persona ha un solo account e la sua email di accesso può cambiare (aspirante che riceve la federale): cambio fatto da Riccardo, avviso a entrambi gli indirizzi. Unire due account solo con la conferma di Riccardo.
 6. I ruoli delle app (admin, designatore, autore, responsabile di sezione, back-office) restano in ogni app. I capi sezione restano attivi anche se fuori ruolo.
@@ -47,7 +47,19 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Progetto e piano approvati nel contenuto, dopo una revisione esterna che ha portato 13 correzioni (vedi docs/progetto.md, §14). Stima: circa 14 giorni di lavoro.
 - Passo 0 finito (1 dicembre 2026): copie di prova Neon di Risultati e Quiz, vecchio gestionale quiz in pausa, progetto Supabase di prova `crarbitri-prova` con lo schema di Corsi, progetto Vercel del sito, DNS su Dynadot, anteprime di Quiz e Corsi separate dalla produzione. Dettagli in docs/piano.md, Task 0.
 - Misura dei codici email: verso @federugby.it arrivano in meno di un minuto (5 prove, 1° dicembre).
-- Prossimo passo: Task 1 del piano (elenco unico nel database di Corsi), sul progetto di prova.
+- Task 1 fatto sulla prova (1° dicembre 2026): elenco unico nel database di Corsi, hook del pass attivo su crarbitri-prova; Corsi PR #17 da unire solo al passaggio in produzione.
+- Task 2 e 3 fatti sulla prova (1° dicembre 2026): regole dell'elenco e schermata Persone con invio alle app (interruttori spenti). Stessa PR #17 di Corsi.
+- Task 4 fatto (1° dicembre 2026): struttura del sito con sessione condivisa e ritorno sicuro.
+- Task 5 (2 dicembre 2026): pagina di accesso unica fatta e provata dal vivo su prova.crarbitrirugbyveneto.eu (codice email in pochi secondi, passaggio a Corsi di prova senza nuovo codice).
+- Prova dal vivo (2 dicembre 2026, mattina): sito, Corsi, Quiz, Risultati e Referto di prova funzionano col login unico, anche con Google; Risultati riconosce da solo chi è entrato dal sito. Resta il rinnovo dopo un'ora.
+- Task 6 (2 dicembre 2026, notte): pagina «le mie app» e bozza dell'informativa, fatte e riviste.
+- Task 8 e 9 (2 dicembre 2026): regole di sincronizzazione in Risultati e Quiz; login unico in Quiz, codice fatto e rivisto (Quiz PR #9, spento finché mancano le variabili; migrazione 009 applicata solo alla copia di prova).
+- Task 10 (2 dicembre 2026, mattina): migrazione e sincronizzazione di Risultati, codice fatto e rivisto (PR #109, non unita).
+- Task 11 (2 dicembre 2026, mattina): accesso a Risultati dal login unico, codice fatto e rivisto (PR #109, spento finché mancano le variabili).
+- Task 12 (2 dicembre 2026, mattina): Referto riservato agli arbitri, codice fatto e rivisto (Referto PR #1, bozza; spento finché mancano le variabili su Vercel).
+- Task 13 (2 dicembre 2026, mattina): script di caricamento dell'elenco con i casi dubbi, codice e prove automatiche; mai lanciato su database.
+- Task 7 (2 dicembre 2026, mattina): Corsi in produzione su corsi.crarbitrirugbyveneto.eu, il vecchio indirizzo rimanda lì; email di accesso con i link nuovi. Le variabili del login unico in produzione restano per il Task 14.
+- Prossimo passo: Task 14 (passaggi in produzione, uno per app nel suo momento tranquillo, solo con Riccardo).
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
 ## File del progetto
