@@ -1,12 +1,10 @@
-import { Avviso } from "@/componenti/avviso";
 import { configServer } from "@/lib/config";
 
 export const metadata = { title: "Informativa privacy" };
 
 const DPO = "dpo@federugby.it";
 
-// Adattata da quella di Corsi. Non rivista da un legale: va approvata da Riccardo
-// e allineata con il responsabile della protezione dei dati della FIR.
+// Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026.
 export default function Privacy() {
   const contatto = configServer().CONTATTO_EMAIL;
   const sezioni: { titolo: string; testo: string[] }[] = [
@@ -130,10 +128,7 @@ export default function Privacy() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
-      <Avviso tono="attenzione" titolo="Bozza da approvare">
-        Questo testo non è ancora stato approvato dal Comitato né rivisto da un legale.
-      </Avviso>
-      <span aria-hidden="true" className="mt-8 block h-1 w-10 rounded-full bg-oro" />
+      <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-oro" />
       <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">
         Informativa sul trattamento dei dati
       </h1>
