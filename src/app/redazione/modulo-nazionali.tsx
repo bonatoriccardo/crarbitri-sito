@@ -28,12 +28,12 @@ export function ModuloNazionali({ elenco }: { elenco: DesignazioneNazionale[] })
           {elenco.map((n) => (
             <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-zinc-300 p-3">
               <span>{n.data} · {n.partita} · {n.ruolo}: {n.arbitro} ({n.sezione})</span>
-              <button type="button" disabled={inCorso} onClick={() => esegui(() => eliminaNazionale(n.id))} className="text-red-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro">Elimina</button>
+              <button type="button" aria-label={`Elimina ${n.partita}`} disabled={inCorso} onClick={() => esegui(() => eliminaNazionale(n.id))} className="text-red-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro">Elimina</button>
             </li>
           ))}
         </ul>
       )}
-      <form ref={modulo} action={(dati) => esegui(() => salvaNazionale(dati), () => modulo.current?.reset())} className="mt-4 grid gap-3">
+      <form ref={modulo} onSubmit={(e) => { e.preventDefault(); const dati = new FormData(e.currentTarget); esegui(() => salvaNazionale(dati), () => modulo.current?.reset()); }} className="mt-4 grid gap-3">
         <label className="font-semibold">Data<input name="data" type="date" required className={campo} /></label>
         <label className="font-semibold">Campionato<input name="campionato" required maxLength={120} className={campo} /></label>
         <label className="font-semibold">Partita<input name="partita" required maxLength={200} className={campo} /></label>

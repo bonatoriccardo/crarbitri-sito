@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CorpoArticolo } from "@/componenti/corpo-articolo";
 import type { Articolo } from "@/lib/articoli";
@@ -25,6 +25,9 @@ export function ModuloArticolo({ articolo }: { articolo: Articolo | null }) {
   const [conferma, setConferma] = useState(false);
   const [inCorso, avvia] = useTransition();
   const file = useRef<HTMLInputElement>(null);
+  const [nuova, setNuova] = useState<string | null>(null);
+  // Anteprima della foto appena scelta, prima del salvataggio.
+  useEffect(() => () => { if (nuova) URL.revokeObjectURL(nuova); }, [nuova]);
 
   function invia(azione: "bozza" | "pubblica" | "ritira") {
     setMessaggio(null);
@@ -34,8 +37,8 @@ export function ModuloArticolo({ articolo }: { articolo: Articolo | null }) {
       if (scelto) {
         try {
           const blob = await ridimensiona(scelto);
-          percorso = `${id}/${Date.now()}.webp`;
-          const { error } = await clientBrowser().storage.from("articoli").upload(percorso, blob, { contentType: "image/webp" });
+          percorso = `${id}/${Date.now()}.${blob.type === "image/jpeg" ? "jpg" : "webp"}`;
+          const { error } = await clientBrowser().storage.from("articoli").upload(percorso, blob, { contentType: blob.type });
           if (error) throw error;
         } catch {
           // Il testo scritto resta nel modulo.
@@ -54,6 +57,7 @@ export function ModuloArticolo({ articolo }: { articolo: Articolo | null }) {
       if (esito.errore) return setMessaggio({ ok: false, testo: esito.errore });
       setFoto(percorso);
       if (file.current) file.current.value = "";
+      setNuova(null);
       setStato(azione === "pubblica" ? "pubblicato" : "bozza");
       setMessaggio({ ok: true, testo: azione === "pubblica" ? "Pubblicato." : azione === "ritira" ? "Ritirato: ora è una bozza." : "Bozza salvata." });
       // Un articolo nuovo prende il suo indirizzo, così un nuovo salvataggio lo aggiorna.
@@ -82,7 +86,7 @@ export function ModuloArticolo({ articolo }: { articolo: Articolo | null }) {
       </label>
       <div>
         <label className="block font-semibold">Foto
-          <input ref={file} type="file" accept="image/*" className={campo} />
+          <input ref={file} type="file" accept="image/*" className={campo} onChange={(e) => { const f = e.target.files?.[0]; setNuova(f ? URL.createObjectURL(f) : null); }} />
         </label>
         {foto && (
           <p className="mt-2 text-sm text-zinc-700">
@@ -93,7 +97,7 @@ export function ModuloArticolo({ articolo }: { articolo: Articolo | null }) {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={inCorso} onClick={() => invia("bozza")} className={`${bottone} border border-blu text-blu`}>Salva bozza</button>
+        {stato === "bozza" && <button type="button" disabled={inCorso} onClick={() => invia("bozza")} className={`${bottone} border border-blu text-blu`}>Salva bozza</button>}
         <button type="button" disabled={inCorso} onClick={() => invia("pubblica")} className={`${bottone} bg-blu text-white`}>{stato === "pubblicato" ? "Salva modifiche" : "Pubblica"}</button>
         {stato === "pubblicato" && <button type="button" disabled={inCorso} onClick={() => invia("ritira")} className={`${bottone} border border-zinc-400`}>Ritira</button>}
         {articolo && stato === "bozza" && (conferma ? (
@@ -107,7 +111,7 @@ export function ModuloArticolo({ articolo }: { articolo: Articolo | null }) {
       <section aria-label="Anteprima" className="border-t border-zinc-300 pt-6">
         <h2 className="font-titoli text-2xl font-bold uppercase text-blu-scuro">Anteprima</h2>
         <h3 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">{titolo}</h3>
-        {foto && <img src={urlFoto(foto)} alt="" className="mt-6 w-full rounded object-cover" />}
+        {(nuova || foto) && <img src={nuova ?? urlFoto(foto!)} alt="" className="mt-6 w-full rounded object-cover" />}
         <CorpoArticolo testo={testo} />
       </section>
     </div>

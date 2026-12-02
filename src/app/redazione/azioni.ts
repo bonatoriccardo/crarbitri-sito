@@ -27,7 +27,7 @@ const schemaArticolo = z.object({
   titolo: z.string().trim().min(3, "Il titolo deve avere almeno 3 caratteri.").max(200, "Il titolo è troppo lungo (massimo 200)."),
   riassunto: z.string().trim().max(400, "Il riassunto è troppo lungo (massimo 400)."),
   testo: z.string(),
-  foto: z.string().regex(/^[0-9a-f-]{36}\/\d+\.webp$/, "Foto non valida.").nullable(),
+  foto: z.string().regex(/^[0-9a-f-]{36}\/\d+\.(webp|jpg)$/, "Foto non valida.").nullable(),
   azione: z.enum(["bozza", "pubblica", "ritira"]),
 });
 

@@ -18,7 +18,7 @@ export default async function Redazione() {
     .order("aggiornato_il", { ascending: false });
   const articoli = (data ?? []) as Pick<Articolo, "id" | "titolo" | "stato" | "pubblicato_il">[];
   const sett = settimana(new Date());
-  const naz = await nazionali(sett);
+  const naz = await nazionali({ lunedi: sett.lunedi, domenica: "9999-12-31" });
   const bottone = "inline-block rounded bg-blu px-5 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
@@ -43,7 +43,7 @@ export default async function Redazione() {
         </ul>
       )}
       <h2 className="mt-10 font-titoli text-2xl font-bold uppercase text-blu-scuro">Designazioni nazionali</h2>
-      <p className="mt-1 text-sm text-zinc-600">Settimana da {dataIt(sett.lunedi)} a {dataIt(sett.domenica)}. Compaiono in «Designazioni».</p>
+      <p className="mt-1 text-sm text-zinc-600">Da lunedì {dataIt(sett.lunedi)} in avanti. Compaiono in «Designazioni».</p>
       <ModuloNazionali elenco={naz ?? []} />
     </main>
   );

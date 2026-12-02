@@ -12,6 +12,9 @@ export async function ridimensiona(file: File): Promise<Blob> {
   tela.getContext("2d")!.drawImage(img, 0, 0, tela.width, tela.height);
   img.close();
   const blob = await new Promise<Blob | null>((ok) => tela.toBlob(ok, "image/webp", 0.82));
-  if (!blob || blob.type !== "image/webp") throw new Error("Foto non convertibile");
-  return blob;
+  if (blob?.type === "image/webp") return blob;
+  // Safari non codifica webp dal canvas: ripiega su jpeg.
+  const jpeg = await new Promise<Blob | null>((ok) => tela.toBlob(ok, "image/jpeg", 0.85));
+  if (!jpeg || jpeg.type !== "image/jpeg") throw new Error("Foto non convertibile");
+  return jpeg;
 }
