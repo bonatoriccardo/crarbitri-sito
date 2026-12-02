@@ -29,7 +29,7 @@ export async function Testata() {
         </nav>
         <a
           href={connesso ? "/area" : "/accedi"}
-          className={`shrink-0 rounded bg-oro px-4 py-2 text-lg font-bold text-blu-scuro hover:opacity-90 ${focus}`}
+          className={`shrink-0 rounded bg-oro px-4 py-1.5 font-titoli text-xl font-bold uppercase text-blu-scuro hover:opacity-90 ${focus}`}
         >
           {connesso ? "Le mie app" : "Accedi"}
         </a>
