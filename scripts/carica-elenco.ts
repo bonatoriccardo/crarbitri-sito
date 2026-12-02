@@ -192,9 +192,11 @@ async function applica(file: string) {
       const { error } = await db.from("persona").update(modifiche).eq("id", attuale.id);
       if (error) throw error;
       conta("persona_aggiornata");
-    } catch {
-      // niente messaggio: potrebbe contenere l'email; l'esito si conta e si rilancia
-      conta("persona_errore");
+    } catch (e) {
+      // niente messaggio: potrebbe contenere l'email; solo il codice, per capire cosa è successo
+      const codice = (e as { code?: string; name?: string })?.code ?? (e as { name?: string })?.name ?? "sconosciuto";
+      conta(`persona_errore_${codice}`);
+      esiti.persona_errore = (esiti.persona_errore ?? 0) + 1;
     }
   }
   console.log("Esiti:", esiti);
