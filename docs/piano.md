@@ -201,6 +201,7 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 - [ ] **Step 1:** aggiungere `corsi.crarbitrirugbyveneto.eu` come dominio principale del progetto Vercel; `corsiarbitri.crvenetorugby.it` → redirect 308.
 - [ ] **Step 2:** variabili di produzione `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_COOKIE_DOMAIN`, `SITO_URL`; nella politica dei contenuti di `src/proxy.ts`, `form-action` ammette `SITO_URL`; ripubblicare.
 - [ ] **Step 3: Verifica:** un link `corsiarbitri.crvenetorugby.it/iscrizione/<codice>` porta alla stessa pagina sul nuovo dominio; un'email di prova contiene link `corsi.crarbitrirugbyveneto.eu`.
+- Note (2/12): le email di Corsi (Brevo) partono dal dominio vecchio `postacraveneto.crvenetorugby.it`, che resta autenticato su Brevo: il cambio di dominio non le tocca, cambiano solo i link (da `NEXT_PUBLIC_SITE_URL`). Da aggiornare a mano: il testo `corsiarbitri.crvenetorugby.it` scritto nell'immagine social dei corsi (`src/app/corsi/[codice]/social/route.tsx`). Spostare anche il mittente sul dominio nuovo è possibile ma richiede i record Brevo su Dynadot: non serve ora.
 
 ---
 
