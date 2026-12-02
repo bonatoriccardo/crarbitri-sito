@@ -309,11 +309,13 @@ Stessa regola in due repo (non condividono codice), stessi test.
 **Interfaces:**
 - Produces: `leggiAccessToken(cookieHeader: string, ref: string): string | null` (cookie `sb-<ref>-auth-token`, anche a pezzi `.0`, `.1`…, con prefisso `base64-`).
 
-- [ ] **Step 1: Test:** cookie intero; a due pezzi; prefisso `base64-`; assente → `null`; JSON rotto → `null`.
+- [x] **Step 1: Test:** cookie intero; a due pezzi; prefisso `base64-`; assente → `null`; JSON rotto → `null`.
 - [ ] **Step 2:** `npm test` → fallisce.
-- [ ] **Step 3:** `middleware.js` (Vercel Routing Middleware) su `/` e `/index.html`: verifica il pass con jose; non `arbitro` → `${SITO_URL}/accedi?ritorno=…` (o messaggio se `non_attivo`). `sw.js` con `VERSION = 'referto-v17'`: le navigazioni vanno prima in rete; la copia di `index.html` in cache si aggiorna solo con risposte `ok` e non reindirizzate; offline si apre la copia in cache. `./` esce dalla lista dei file salvati all'installazione.
+- [x] **Step 3:** `middleware.js` (Vercel Routing Middleware) su `/` e `/index.html`: verifica il pass con jose; non `arbitro` → `${SITO_URL}/accedi?ritorno=…` (o messaggio se `non_attivo`). `sw.js` con `VERSION = 'referto-v17'`: le navigazioni vanno prima in rete; la copia di `index.html` in cache si aggiorna solo con risposte `ok` e non reindirizzate; offline si apre la copia in cache. `./` esce dalla lista dei file salvati all'installazione.
 - [ ] **Step 4:** `npm test` e `node tools/e2e.mjs /tmp`. Prova manuale in prova: online senza accesso → sito; con accesso → referto; offline → referto dalla cache; con un telefono che aveva la v16, alla prima apertura online la v17 si installa e la protezione vale.
-- [ ] **Step 5: Commit** `feat: referto riservato agli arbitri, ospitato su Vercel`.
+- [x] **Step 5: Commit** `feat: referto riservato agli arbitri, ospitato su Vercel`.
+
+**Stato (2/12):** codice fatto e rivisto (Referto PR #1, bozza, da unire solo al passaggio); `npm test` 45/45 (11 nuove, con una lista di chiavi finta), `tools/e2e.mjs` OK. Manca la prova manuale dello Step 4 (Vercel vero, offline, telefono con la v16). Variabili sul progetto Vercel del Referto: `SUPABASE_URL`, `SITO_URL`; senza, il middleware lascia passare tutto (spento come Risultati e Quiz). Scelte: `non_attivo` vede una pagina «riservato agli arbitri in attività»; aspiranti e collaboratori tornano a `/area` del sito; il resto dei file (script, modulo PDF) resta pubblico, protetta è la pagina principale. Da sapere: il pass dura un'ora, quindi a quasi ogni apertura online l'app passa un attimo dal sito, che lo rinnova e rimanda indietro; se il sito o Supabase sono giù con la rete attiva, il Referto non si apre finché non si torna offline o il servizio riparte (offline si apre sempre la copia salvata). `CNAME` resta finché il dominio non si sposta.
 
 ---
 

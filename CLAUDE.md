@@ -55,6 +55,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Task 8 e 9 (2 dicembre 2026): regole di sincronizzazione in Risultati e Quiz; login unico in Quiz, codice fatto e rivisto (Quiz PR #9, spento finché mancano le variabili; migrazione 009 non ancora applicata).
 - Task 10 (2 dicembre 2026, mattina): migrazione e sincronizzazione di Risultati, codice fatto e rivisto (PR #109, non unita).
 - Task 11 (2 dicembre 2026, mattina): accesso a Risultati dal login unico, codice fatto e rivisto (PR #109, spento finché mancano le variabili).
+- Task 12 (2 dicembre 2026, mattina): Referto riservato agli arbitri, codice fatto e rivisto (Referto PR #1, bozza; spento finché mancano le variabili su Vercel).
 - Prossimo passo: prova dal vivo del Task 5 (servono le chiavi di prova su Vercel), poi Task 7 (Corsi sul nuovo dominio, tocca la produzione: solo con Riccardo).
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
