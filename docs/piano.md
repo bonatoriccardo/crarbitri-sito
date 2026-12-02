@@ -198,10 +198,11 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 
 ## Task 7: Corsi sul nuovo dominio
 
-- [ ] **Step 1:** aggiungere `corsi.crarbitrirugbyveneto.eu` come dominio principale del progetto Vercel; `corsiarbitri.crvenetorugby.it` → redirect 308.
-- [ ] **Step 2:** variabili di produzione `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_COOKIE_DOMAIN`, `SITO_URL`; nella politica dei contenuti di `src/proxy.ts`, `form-action` ammette `SITO_URL`; ripubblicare.
-- [ ] **Step 3: Verifica:** un link `corsiarbitri.crvenetorugby.it/iscrizione/<codice>` porta alla stessa pagina sul nuovo dominio; un'email di prova contiene link `corsi.crarbitrirugbyveneto.eu`.
+- [x] **Step 1:** aggiungere `corsi.crarbitrirugbyveneto.eu` come dominio principale del progetto Vercel; `corsiarbitri.crvenetorugby.it` → redirect 308.
+- [x] **Step 2:** variabili di produzione `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_COOKIE_DOMAIN`, `SITO_URL`; nella politica dei contenuti di `src/proxy.ts`, `form-action` ammette `SITO_URL`; ripubblicare.
+- [x] **Step 3: Verifica:** un link `corsiarbitri.crvenetorugby.it/iscrizione/<codice>` porta alla stessa pagina sul nuovo dominio; un'email di prova contiene link `corsi.crarbitrirugbyveneto.eu`.
 - Note (2/12): le email di Corsi (Brevo) partono dal dominio vecchio `postacraveneto.crvenetorugby.it`, che resta autenticato su Brevo: il cambio di dominio non le tocca, cambiano solo i link (da `NEXT_PUBLIC_SITE_URL`). Da aggiornare a mano: il testo `corsiarbitri.crvenetorugby.it` scritto nell'immagine social dei corsi (`src/app/corsi/[codice]/social/route.tsx`). Spostare anche il mittente sul dominio nuovo è possibile ma richiede i record Brevo su Dynadot: non serve ora.
+- Fatto il 2/12 (mattina): dominio nuovo in produzione con certificato, vecchio dominio in redirect 308, Site URL e redirect di Supabase prod aggiornati da Riccardo, `NEXT_PUBLIC_SITE_URL` nuovo e ripubblicazione (deploy precedente tenuto come ritorno indietro). Verificato: vecchio `/accedi` → 308, nuovo → 200, email di accesso con link e codice su `corsi.crarbitrirugbyveneto.eu`. Rimandati al Task 14 con la PR #17: `SITO_URL`, `NEXT_PUBLIC_COOKIE_DOMAIN` e `form-action` (servono solo al login unico, non ancora acceso in produzione).
 
 ---
 

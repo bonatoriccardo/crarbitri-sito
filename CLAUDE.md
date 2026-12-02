@@ -58,7 +58,8 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Task 11 (2 dicembre 2026, mattina): accesso a Risultati dal login unico, codice fatto e rivisto (PR #109, spento finché mancano le variabili).
 - Task 12 (2 dicembre 2026, mattina): Referto riservato agli arbitri, codice fatto e rivisto (Referto PR #1, bozza; spento finché mancano le variabili su Vercel).
 - Task 13 (2 dicembre 2026, mattina): script di caricamento dell'elenco con i casi dubbi, codice e prove automatiche; mai lanciato su database.
-- Prossimo passo: Task 7 (Corsi sul nuovo dominio, tocca la produzione: solo con Riccardo).
+- Task 7 (2 dicembre 2026, mattina): Corsi in produzione su corsi.crarbitrirugbyveneto.eu, il vecchio indirizzo rimanda lì; email di accesso con i link nuovi. Le variabili del login unico in produzione restano per il Task 14.
+- Prossimo passo: Task 14 (passaggi in produzione, uno per app nel suo momento tranquillo, solo con Riccardo).
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
 ## File del progetto
