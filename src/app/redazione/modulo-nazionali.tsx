@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SEZIONI } from "@/lib/contenuti";
+import { dataIt } from "@/lib/partita";
 import type { DesignazioneNazionale } from "@/lib/nazionali";
 import { eliminaNazionale, salvaNazionale } from "./azioni";
 
@@ -27,7 +28,7 @@ export function ModuloNazionali({ elenco }: { elenco: DesignazioneNazionale[] })
         <ul className="mt-3 grid gap-2">
           {elenco.map((n) => (
             <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-zinc-300 p-3">
-              <span>{n.data} · {n.partita} · {n.ruolo}: {n.arbitro} ({n.sezione})</span>
+              <span className="capitalize">{dataIt(n.data)} · {n.partita} · {n.ruolo}: {n.arbitro} ({n.sezione})</span>
               <button type="button" aria-label={`Elimina ${n.partita}`} disabled={inCorso} onClick={() => esegui(() => eliminaNazionale(n.id))} className="text-red-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro">Elimina</button>
             </li>
           ))}

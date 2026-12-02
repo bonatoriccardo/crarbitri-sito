@@ -80,6 +80,7 @@ export async function salvaArticolo(dati: FormData): Promise<Esito> {
   return { id: a.id };
 }
 
+// shortcut: le foto sostituite o di bozze eliminate restano nel deposito; pulirle se lo spazio (1 GB gratuito) si avvicina.
 export async function eliminaArticolo(id: string): Promise<Esito> {
   const r = await redattore();
   if (!r) return { errore: NO };

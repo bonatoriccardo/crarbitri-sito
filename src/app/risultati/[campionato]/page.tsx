@@ -4,6 +4,11 @@ import { RigaPartita } from "@/componenti/riga-partita";
 import { perGirone } from "@/lib/partita";
 import { campionati, classifica, partite } from "@/lib/risultati";
 
+export async function generateMetadata({ params }: { params: Promise<{ campionato: string }> }) {
+  const { campionato: id } = await params;
+  return { title: (await campionati())?.find((x) => x.id === id)?.nome ?? "Risultati" };
+}
+
 export default async function Campionato({ params }: { params: Promise<{ campionato: string }> }) {
   const { campionato: id } = await params;
   const lista = await campionati();
@@ -14,7 +19,7 @@ export default async function Campionato({ params }: { params: Promise<{ campion
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
       <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-oro" />
-      <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">{c?.nome ?? "Campionato"}</h1>
+      <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide break-words text-blu-scuro">{c?.nome ?? "Campionato"}</h1>
       {!lista && <DatiNonDisponibili />}
       {c?.classificaAttiva && (
         <section className="mt-8">

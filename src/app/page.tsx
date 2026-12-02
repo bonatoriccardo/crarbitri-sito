@@ -33,7 +33,7 @@ export default async function Home() {
             {articoli.map((a) => (
               <li key={a.id} className="rounded border border-zinc-300 p-4">
                 {a.foto && <img src={urlFoto(a.foto)} alt="" loading="lazy" className="mb-3 w-full rounded object-cover" />}
-                <h3 className="font-titoli text-xl font-bold uppercase text-blu-scuro">
+                <h3 className="font-titoli text-xl font-bold uppercase break-words text-blu-scuro">
                   <Link className={link} href={`/notizie/${a.indirizzo}`}>{a.titolo}</Link>
                 </h3>
                 <p className="mt-1 text-sm text-zinc-600">{dataArticolo(a.pubblicato_il)}</p>

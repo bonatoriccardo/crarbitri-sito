@@ -1,4 +1,3 @@
-import { configServer } from "@/lib/config";
 
 export const metadata = { title: "Informativa privacy" };
 
@@ -6,7 +5,7 @@ const DPO = "dpo@federugby.it";
 
 // Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026, tranne la sezione «Cosa pubblica questo sito» (da approvare).
 export default function Privacy() {
-  const contatto = configServer().CONTATTO_EMAIL;
+  const contatto = process.env.CONTATTO_EMAIL; // come /contatti: configServer() fallisce senza le variabili della posta
   const sezioni: { titolo: string; testo: string[] }[] = [
     {
       titolo: "Chi tratta i tuoi dati",
