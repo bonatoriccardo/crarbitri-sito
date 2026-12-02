@@ -255,6 +255,8 @@ Stessa regola in due repo (non condividono codice), stessi test.
 - [ ] **Step 6:** `npm test && npm run typecheck && npm run build`. Prova in prova: accesso dal sito e ritorno; export statistiche e modello di importazione funzionano con il nuovo id; `curl -X POST …/api/sincronizza-persone` senza segreto → `401`.
 - [ ] **Step 7: Commit** `feat: accesso dal login unico e sincronizzazione con l'elenco`.
 
+**Stato (2/12):** codice fatto e rivisto (Quiz PR #9). Il nuovo accesso si accende solo quando su Vercel ci sono `NEXT_PUBLIC_SUPABASE_URL` e `SITO_URL`: in produzione mancano, quindi Quiz resta com'è. La migrazione 009 aggiunge anche la sezione S.U. FVG. Ordine obbligato al passaggio (Task 14): migrazione 009 → `SYNC_SECRET_QUIZ` → «Invia ora alle app» da Corsi → solo dopo le due variabili e un nuovo deploy; al contrario tutti finirebbero su «non abilitato». Scelte: pass senza `accesso` → «non abilitato» (evita giri infiniti); `aspirante` non entra mai in Quiz; `non_attivo` resta fuori solo se arbitro (personale e capi sezione entrano). Mancano: la 009 sulla copia di prova (serve il consenso di Riccardo) e la prova dal vivo.
+
 ---
 
 ## Task 10: Risultati — migrazione e sincronizzazione
