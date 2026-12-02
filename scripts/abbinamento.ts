@@ -99,6 +99,9 @@ export function abbina(righe: Riga[]): { persone: PersonaDaCreare[]; dubbi: Dubb
         tipo = "email_personale";
         extra = [chiaveRiga(stessi[0]!)];
       } else tipo = "solo_quiz";
+    } else if (!ris[0] && quiz[0]?.attivo) {
+      // Attivo solo in Quiz (Quiz attiva da sola le email federali): la tessera non rende arbitro, decide Riccardo (decisione 4).
+      tipo = "solo_quiz";
     } else if (ris[0] && !federale(email) && (ris[0].attivo || ris[0].capo_sezione)) {
       // Arbitro in attività con la sola email personale: Riccardo decide se tenerla.
       tipo = "senza_email_federale";

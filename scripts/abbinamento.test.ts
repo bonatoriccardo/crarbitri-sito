@@ -42,6 +42,12 @@ test("solo Quiz con email personale: solo_quiz", () => {
   assert.equal(persone.length, 0);
 });
 
+test("attivo solo in Quiz con email federale: solo_quiz (la tessera non rende arbitro)", () => {
+  const { persone, dubbi } = abbina([r({ app: "quiz", id: "q", email: "x@federugby.it", attivo: true })]);
+  assert.deepEqual(dubbi, [{ tipo: "solo_quiz", righe: ["quiz:q"] }]);
+  assert.equal(persone.length, 0);
+});
+
 test("Quiz con email personale e stesso nome di una riga Risultati: email_personale", () => {
   const { persone, dubbi } = abbina([
     r({ app: "risultati", id: "a", nome: "Luca", cognome: "Bianchi" }),
@@ -74,9 +80,8 @@ test("accessi: admin e designatore collaboratore, capo sezione non attivo arbitr
     r({ app: "risultati", id: "3", attivo: false, capo_sezione: true }),
     r({ app: "risultati", id: "4", attivo: false }),
     r({ app: "corsi", id: "5", ruolo: "aspirante" }),
-    r({ app: "quiz", id: "6", ruolo: "section_manager" }),
   ]);
   assert.equal(dubbi.length, 0);
   const acc = persone.map((p) => p.accesso);
-  assert.deepEqual(acc, ["collaboratore", "collaboratore", "arbitro", "non_attivo", "aspirante", "collaboratore"]);
+  assert.deepEqual(acc, ["collaboratore", "collaboratore", "arbitro", "non_attivo", "aspirante"]);
 });
