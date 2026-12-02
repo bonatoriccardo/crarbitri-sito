@@ -16,7 +16,7 @@ export default async function Area() {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims as { nome?: string; accesso?: Accesso } | undefined;
   const app = appPerAccesso(claims?.accesso ?? null);
-  const { data: redattore } = await supabase.rpc("sono_redattore");
+  const [{ data: redattore }, { data: ruolo }] = await Promise.all([supabase.rpc("sono_redattore"), supabase.rpc("ruolo_corrente")]);
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
@@ -55,6 +55,14 @@ export default async function Area() {
             "chi gestisce il Comitato"
           )}
           .
+        </p>
+      )}
+
+      {ruolo === "admin" && (
+        <p className="mt-8">
+          <a className="font-semibold text-blu underline underline-offset-2" href="/gestione/persone">
+            Gestisci l&apos;elenco delle persone
+          </a>
         </p>
       )}
 
