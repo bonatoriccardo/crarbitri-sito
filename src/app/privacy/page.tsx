@@ -4,7 +4,7 @@ export const metadata = { title: "Informativa privacy" };
 
 const DPO = "dpo@federugby.it";
 
-// Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026.
+// Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026, tranne la sezione «Cosa pubblica questo sito» (da approvare).
 export default function Privacy() {
   const contatto = configServer().CONTATTO_EMAIL;
   const sezioni: { titolo: string; testo: string[] }[] = [
@@ -96,6 +96,16 @@ export default function Privacy() {
           "temporaneo che dura il tempo dell'accesso). Quello di sessione vale su tutto il " +
           "dominio crarbitrirugbyveneto.eu, così entri nelle app senza reinserire il codice, e viene cancellato quando " +
           "premi «Esci». Non usiamo cookie di profilazione, statistiche o pubblicità: nessun banner da accettare.",
+      ],
+    },
+    {
+      titolo: "Cosa pubblica questo sito",
+      testo: [
+        "Il sito pubblica le designazioni e i risultati delle partite, presi dall'app Risultati: nome e sezione " +
+          "dell'arbitro designato, squadre, campo, data e punteggio. Le notizie possono contenere nomi e foto di " +
+          "persone che hanno a che fare con le partite o con le attività del Comitato.",
+        "Le notizie le scrive e le pubblica la redazione del Comitato, cioè le sole persone incaricate dall'amministratore. " +
+          "Chi vuole la correzione o la rimozione di un nome o di una foto può chiederla ai recapiti qui sotto, nella sezione sui diritti.",
       ],
     },
     {

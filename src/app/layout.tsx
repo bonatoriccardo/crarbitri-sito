@@ -10,7 +10,7 @@ import { PiePagina } from "@/componenti/pie-pagina";
 
 export const metadata: Metadata = {
   title: "Comitato Regionale Arbitri Rugby Veneto",
-  description: "Accesso unico alle app del Comitato Regionale Arbitri Rugby Veneto.",
+  description: "Il Comitato Regionale Arbitri Rugby Veneto: notizie, risultati, designazioni e contatti.",
 };
 
 export const viewport: Viewport = { themeColor: "#002060" };
