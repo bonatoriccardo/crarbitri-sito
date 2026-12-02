@@ -10,7 +10,7 @@ export function SchedaNotizia({ a, grande = false, Titolo = "h3" }: { a: Pick<Ar
         {a.foto ? (
           <img src={urlFoto(a.foto)} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
         ) : (
-          <div aria-hidden="true" className="campo grid size-full place-items-center font-titoli text-4xl font-extrabold italic text-white/15">CRA VENETO</div>
+          <div aria-hidden="true" className="campo grid size-full place-items-center"><img src="/stemma-fir.svg" alt="" className="h-1/2 w-auto opacity-30" /></div>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 border-t-4 border-oro p-5">
