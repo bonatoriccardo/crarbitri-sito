@@ -267,11 +267,13 @@ Stessa regola in due repo (non condividono codice), stessi test.
 - Consumes: `pianoSincronizzazione` (Task 8).
 - Produces: `utenti.persona_id uuid unique`; `sessioni.origine text not null default 'pin' check (origine in ('pin','unico'))`; `applicaSincronizzazione(db: Esecutore, persone: PersonaSync[]): Promise<Esito[]>`.
 
-- [ ] **Step 1: Test** (db di test del backend): `arbitro` nuovo → riga `utenti` con `ruolo='arbitro'`, `username` = email, `attivo=true`, PIN inutilizzabile (hash casuale); seconda chiamata identica → nessuna riga in più; una persona che fallisce (email già usata da altra riga collegata) non impedisce l'inserimento della successiva.
-- [ ] **Step 2:** `npx vitest run` in `backend/` → fallisce.
-- [ ] **Step 3:** migrazione 041 (le due colonne) e `applicaSincronizzazione` (ogni persona nella sua transazione, `ON CONFLICT DO NOTHING`). `api/sincronizza-persone.ts`: funzione separata da `api/index.ts`, `POST` con `SYNC_SECRET_RISULTATI`, JSON con stato HTTP vero.
-- [ ] **Step 4:** `npx vitest run && npx tsc --noEmit -p .` in `backend/`; l'agente `revisore-migrazioni` rilegge la 041.
-- [ ] **Step 5: Commit** `feat: collegamento all'elenco unico e sincronizzazione`.
+- [x] **Step 1: Test** (db di test del backend): `arbitro` nuovo → riga `utenti` con `ruolo='arbitro'`, `username` = email, `attivo=true`, PIN inutilizzabile (hash casuale); seconda chiamata identica → nessuna riga in più; una persona che fallisce (email già usata da altra riga collegata) non impedisce l'inserimento della successiva.
+- [x] **Step 2:** `npx vitest run` in `backend/` → fallisce.
+- [x] **Step 3:** migrazione 041 (le due colonne) e `applicaSincronizzazione` (ogni persona nella sua transazione, `ON CONFLICT DO NOTHING`). `api/sincronizza-persone.ts`: funzione separata da `api/index.ts`, `POST` con `SYNC_SECRET_RISULTATI`, JSON con stato HTTP vero.
+- [x] **Step 4:** `npx vitest run && npx tsc --noEmit -p .` in `backend/`; l'agente `revisore-migrazioni` rilegge la 041.
+- [x] **Step 5: Commit** `feat: collegamento all'elenco unico e sincronizzazione`.
+
+**Stato (2/12):** codice fatto e rivisto (Risultati PR #109, branch `claude/tender-albattani-r5emnz`); test 106/106 su accesso e migrazioni. La 041 non tocca le righe di oggi (`persona_id` vuoto, sessioni già aperte = `'pin'`). Le migrazioni girano solo in produzione (`VERCEL_ENV=production`), quindi l'anteprima non applica la 041 e `/api/sincronizza-persone` lì risponde errore finché la colonna non c'è: la prova dal vivo va fatta sulla branch Neon `prova-login-unico` o dopo l'unione. Le anteprime di Risultati usano una branch Neon propria (`preview/claude/tender-albattani-r5emnz`), non la produzione. Scelte dalla revisione: `persona_id` deve essere un uuid (portato in minuscolo); nome e cognome seguono la stessa regola dell'inserimento a mano (ROSSI → Rossi), così le correzioni non si riscrivono a ogni giro; il motivo di un errore inviato a Corsi è fisso (l'errore del database può contenere l'email). `maxDuration` 60 s per la funzione (ogni arbitro nuovo calcola un PIN casuale). Variabile nuova: `SYNC_SECRET_RISULTATI` (non metterla su Preview finché la prova non punta a `prova-login-unico`). Da sapere: se Corsi dice «arbitro», un arbitro semplice spento a mano in Risultati torna attivo (decisione 3). Non verificato: chiamate HTTP vere, comportamento su Neon (provato su PGlite).
 
 ---
 

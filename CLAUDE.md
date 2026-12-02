@@ -52,6 +52,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Task 4 fatto (1° dicembre 2026): struttura del sito con sessione condivisa e ritorno sicuro.
 - Task 5 (2 dicembre 2026, notte): codice della pagina di accesso unica fatto e rivisto; manca la prova dal vivo, che aspetta le chiavi del sito di prova su Vercel.
 - Task 6 (2 dicembre 2026, notte): pagina «le mie app» e bozza dell'informativa, fatte e riviste.
+- Task 10 (2 dicembre 2026, mattina): migrazione e sincronizzazione di Risultati, codice fatto e rivisto (PR #109, non unita).
 - Prossimo passo: prova dal vivo del Task 5 (servono le chiavi di prova su Vercel), poi Task 7 (Corsi sul nuovo dominio, tocca la produzione: solo con Riccardo).
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
