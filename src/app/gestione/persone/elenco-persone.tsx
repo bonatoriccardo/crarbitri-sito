@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { salvaPersona } from "./azioni";
+import { aggiungiPersona, salvaPersona } from "./azioni";
 
 type Accesso = "aspirante" | "arbitro" | "collaboratore" | "non_attivo";
 type Sezione = { id: string; nome: string };
@@ -48,6 +48,7 @@ export function ElencoPersone({ persone, sezioni }: { persone: Persona[]; sezion
 
   return (
     <div className="mt-8 space-y-6">
+      <Aggiungi sezioni={sezioni} />
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
         <label className="block text-sm">
           <span className="font-medium text-zinc-700">Cerca</span>
@@ -193,5 +194,87 @@ function Modifica({ persona, sezioni, chiudi }: { persona: Persona; sezioni: Sez
         </button>
       </div>
     </div>
+  );
+}
+
+/** Nuova persona con il suo account; il server ricontrolla che sia l'amministratore. */
+function Aggiungi({ sezioni }: { sezioni: Sezione[] }) {
+  const [aperto, setAperto] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [inCorso, avvia] = useTransition();
+  if (!aperto)
+    return (
+      <button onClick={() => setAperto(true)} className="rounded bg-blu px-4 py-2 font-semibold text-white hover:bg-blu-scuro">
+        Aggiungi persona
+      </button>
+    );
+
+  const invia = (f: FormData) =>
+    avvia(async () => {
+      setErrore(null);
+      const v = (k: string) => String(f.get(k) ?? "");
+      const esito = await aggiungiPersona({
+        nome: v("nome"),
+        cognome: v("cognome"),
+        email: v("email"),
+        accesso: v("accesso") as Accesso,
+        sezione_id: v("sezione_id") || null,
+      });
+      if (esito.ok) return setAperto(false);
+      setErrore(esito.motivo);
+    });
+
+  return (
+    <form action={invia} className="grid gap-3 rounded border border-zinc-300 bg-zinc-50 p-4 sm:grid-cols-3">
+      <label className="block text-sm">
+        <span className="font-medium text-zinc-700">Nome</span>
+        <input name="nome" required className={campo} />
+      </label>
+      <label className="block text-sm">
+        <span className="font-medium text-zinc-700">Cognome</span>
+        <input name="cognome" required className={campo} />
+      </label>
+      <label className="block text-sm">
+        <span className="font-medium text-zinc-700">Email di accesso</span>
+        <input name="email" type="email" required className={campo} />
+      </label>
+      <label className="block text-sm">
+        <span className="font-medium text-zinc-700">Accesso</span>
+        <select name="accesso" defaultValue="arbitro" className={campo}>
+          {Object.entries(ETICHETTA).map(([v, t]) => (
+            <option key={v} value={v}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm">
+        <span className="font-medium text-zinc-700">Sezione</span>
+        <select name="sezione_id" defaultValue="" className={campo}>
+          <option value="">— da assegnare —</option>
+          {sezioni.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.nome}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-sm text-zinc-700 sm:col-span-3">
+        Entrerà con questa email (codice o Google). Risultati e Quiz la ricevono al prossimo invio dell&apos;elenco.
+      </p>
+      {errore && (
+        <p role="alert" className="text-sm font-semibold text-red-900 sm:col-span-3">
+          {errore}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3 sm:col-span-3">
+        <button disabled={inCorso} className="rounded bg-blu px-4 py-2 font-semibold text-white hover:bg-blu-scuro disabled:opacity-60">
+          {inCorso ? "Salvo…" : "Aggiungi"}
+        </button>
+        <button type="button" disabled={inCorso} onClick={() => setAperto(false)} className="rounded border border-zinc-300 px-4 py-2 font-semibold text-zinc-700">
+          Annulla
+        </button>
+      </div>
+    </form>
   );
 }

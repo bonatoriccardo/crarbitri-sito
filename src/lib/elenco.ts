@@ -18,7 +18,7 @@ export async function amministratore() {
 }
 
 /** Lettura a pagine: la ricerca per email non ha un filtro. */
-async function trovaAccountPerEmail(email: string): Promise<{ id: string } | null> {
+export async function trovaAccountPerEmail(email: string): Promise<{ id: string } | null> {
   const admin = clientAdmin();
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
