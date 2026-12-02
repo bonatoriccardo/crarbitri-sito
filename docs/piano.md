@@ -23,7 +23,7 @@
 - Verifica JWT fuori da Supabase: JWKS `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` (ES256), issuer `${SUPABASE_URL}/auth/v1`, audience `authenticated`.
 - Sincronizzazione: `POST /api/sincronizza-persone` su Risultati e Quiz; segreti distinti `SYNC_SECRET_RISULTATI`, `SYNC_SECRET_QUIZ` (confronto a tempo costante); interruttori in Corsi `SYNC_RISULTATI_ATTIVA`, `SYNC_QUIZ_ATTIVA` (spenti finché l'app non è passata al login unico).
   - Corpo `{ persone: PersonaSync[] }`; risposta `{ esiti: { persona_id: string; esito: "inserita" | "collegata" | "aggiornata" | "invariata" | "dubbio"; id_locale?: string; motivo?: string }[] }`.
-  - `PersonaSync = { persona_id: string; email: string; nome: string; cognome: string; sezione: string | null; accesso: "aspirante" | "arbitro" | "collaboratore" | "non_attivo" }`.
+  - `PersonaSync = { persona_id: string; email: string; nome: string; cognome: string; sezione: string | null; accesso: "aspirante" | "arbitro" | "collaboratore" | "non_attivo"; id_locale: string | null }`. `id_locale` è la riga che l'app ha già per la persona, nota a Corsi (`null` se nessuna): l'app la usa prima dell'email.
 - Regole della sincronizzazione (uguali nelle due app):
   1. riga locale con lo stesso `persona_id` → aggiorna;
   2. altrimenti riga locale con la stessa email (senza maiuscole) e `persona_id` vuoto → **collega** (scrive `persona_id`) e aggiorna;
@@ -124,8 +124,8 @@ Nessun codice. Ogni voce si spunta quando è verificata. Stato al 1° dicembre 2
 **Interfaces:**
 - Consumes: `cambiaEmailAccesso` (Task 2).
 - Produces:
-  - `aPersonaSync(riga: { id: string; email: string; nome: string; cognome: string; accesso: string; sezione: { nome: string } | null }): PersonaSync`
-  - `inviaElencoAlleApp(): Promise<{ app: "risultati" | "quiz"; inviato: boolean; esiti?: Esito[]; errore?: string }[]>`: invia solo alle app con l'interruttore acceso; manda le persone con `accesso <> 'aspirante'` o con un collegamento; salva `id_locale` degli esiti `inserita`/`collegata`; restituisce i dubbi.
+  - `aPersonaSync(riga: { id: string; email: string; nome: string; cognome: string; accesso: string; sezione: { nome: string } | null; risultati_utente_id: string | null; quiz_utente_id: string | null }, idLocale: string | null): PersonaSync`
+  - `inviaElencoAlleApp(): Promise<{ app: "risultati" | "quiz"; inviato: boolean; esiti?: Esito[]; errore?: string }[]>`: invia solo alle app con l'interruttore acceso; manda le persone con `accesso <> 'aspirante'` o con un collegamento; salva `id_locale` di ogni esito che ne ha uno, tranne `dubbio`; restituisce i dubbi.
   - `GET /api/sincronizza`: cron giornaliero `0 3 * * *`, protetto da `CRON_SECRET` come gli altri lavori di Corsi.
 
 - [x] **Step 1: Test:** `aPersonaSync` copia i campi; sezione mancante → `null`.
@@ -223,10 +223,15 @@ Stessa regola in due repo (non condividono codice), stessi test.
   - `"s.u. fvg"` → `"S.U. FVG"`; `"san dona"` → `"San Donà"`; `"Vicenza"` → `null`
   - riga locale assente dall'elenco ricevuto → nessuna azione
   - nessuna differenza → `invariata`
-- [ ] **Step 2:** `npx vitest run` (in `backend/` e in Quiz) → falliscono.
-- [ ] **Step 3:** implementare.
-- [ ] **Step 4:** test → passano.
-- [ ] **Step 5: Commit** in entrambi `feat: regole di sincronizzazione con l'elenco unico`.
+  - `id_locale` su riga libera con email diversa → `collega` (e aggiorna l'email)
+  - `id_locale` su riga collegata a un'altra persona → `dubbio`
+  - `id_locale` su riga inesistente → si torna alle regole dell'email
+- [x] **Step 2:** `npx vitest run` (in `backend/` e in Quiz) → falliscono.
+- [x] **Step 3:** implementare.
+- [x] **Step 4:** test → passano.
+- [x] **Step 5: Commit** in entrambi `feat: regole di sincronizzazione con l'elenco unico` (poi `feat: abbinamento per collegamento già noto`).
+
+**Stato (2/12):** fatto e rivisto in entrambe le app. L'abbinamento procede così: `persona_id`, poi collegamento già noto, poi email; se nessuno dei tre trova la riga ma esiste una riga libera con lo stesso nome e cognome, esce «dubbio» invece di creare un doppione. S.U. FVG manca nella tabella sezioni di Quiz: da aggiungere nella migrazione 009 del Task 9. Da decidere: un arbitro diventato collaboratore la cui riga nelle app resta «arbitro».
 
 ---
 
