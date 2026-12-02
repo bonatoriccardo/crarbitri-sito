@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CorpoArticolo } from "@/componenti/corpo-articolo";
+import { IconaFreccia } from "@/componenti/icone";
+import { Intestazione } from "@/componenti/intestazione";
 import { articoloDa, dataArticolo, urlFoto } from "@/lib/articoli";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +18,17 @@ export default async function Notizia({ params }: Props) {
   const a = await articoloDa((await params).indirizzo);
   if (!a) notFound();
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-oro" />
-      <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide break-words text-blu-scuro">{a.titolo}</h1>
-      <p className="mt-1 text-sm text-zinc-600">{dataArticolo(a.pubblicato_il)}</p>
-      {a.foto && <img src={urlFoto(a.foto)} alt="" className="mt-6 w-full rounded object-cover" />}
-      <CorpoArticolo testo={a.testo} />
+    <main>
+      <Intestazione occhiello={dataArticolo(a.pubblicato_il)} titolo={a.titolo} sotto={a.riassunto || undefined} />
+      <article className="mx-auto max-w-3xl px-4 pb-12">
+        {a.foto && <img src={urlFoto(a.foto)} alt="" className="-mt-10 w-full rounded-sm object-cover shadow-lg" />}
+        <div className="mt-8 text-lg">
+          <CorpoArticolo testo={a.testo} />
+        </div>
+        <Link href="/notizie" className="mt-10 inline-flex items-center gap-2 font-titoli text-lg font-bold uppercase text-blu hover:text-blu-scuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro">
+          <IconaFreccia className="size-5 rotate-180" /> Tutte le notizie
+        </Link>
+      </article>
     </main>
   );
 }

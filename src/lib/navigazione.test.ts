@@ -5,6 +5,6 @@ import { VOCI_MENU } from "./navigazione.ts";
 test("il menù ha le voci previste, in ordine", () => {
   assert.deepEqual(
     VOCI_MENU.map((v) => v.href),
-    ["/notizie", "/risultati", "/designazioni", "/sezioni", "/chi-siamo", "/contatti"],
+    ["/notizie", "/sezioni", "/chi-siamo", "/contatti"],
   );
 });

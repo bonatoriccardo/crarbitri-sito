@@ -1,33 +1,38 @@
+import { IconaPosta, IconaPunto } from "@/componenti/icone";
+import { Intestazione } from "@/componenti/intestazione";
 import { Provvisorio } from "@/componenti/provvisorio";
 
 export const metadata = { title: "Contatti" };
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
 
 export default function Contatti() {
   // Letta direttamente: configServer() fallisce se mancano le variabili della posta, e questa pagina è pubblica.
   const email = process.env.CONTATTO_EMAIL;
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <Provvisorio />
-      <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-oro" />
-      <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">Contatti</h1>
-      <div className="mt-6 space-y-4 leading-relaxed text-zinc-700">
-        <p>
-          Per scrivere al Comitato Regionale Arbitri Rugby Veneto:{" "}
-          {email ? (
-            <a className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro" href={`mailto:${email}`}>
-              {email}
-            </a>
-          ) : (
-            "i recapiti saranno pubblicati a breve."
-          )}
-        </p>
-        <p>
-          Per questioni che riguardano una sezione, trovi i riferimenti nella pagina{" "}
-          <a className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro" href="/sezioni">
-            Sezioni
-          </a>
-          .
-        </p>
+    <main>
+      <Intestazione occhiello="Scrivici" titolo="Contatti" />
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <Provvisorio />
+        <ul className="grid gap-5 md:grid-cols-2">
+          <li className="rounded-sm bg-white p-6 shadow-sm ring-1 ring-zinc-200">
+            <span className="grid size-12 place-items-center rounded-sm bg-blu-scuro text-oro-chiaro"><IconaPosta /></span>
+            <h2 className="mt-4 font-titoli text-2xl font-bold uppercase text-blu-scuro">Comitato</h2>
+            {email ? (
+              <a className={`mt-1 inline-block break-all text-lg text-blu underline ${focus}`} href={`mailto:${email}`}>{email}</a>
+            ) : (
+              <p className="mt-1 text-zinc-700">I recapiti saranno pubblicati a breve.</p>
+            )}
+          </li>
+          <li className="rounded-sm bg-white p-6 shadow-sm ring-1 ring-zinc-200">
+            <span className="grid size-12 place-items-center rounded-sm bg-blu-scuro text-oro-chiaro"><IconaPunto /></span>
+            <h2 className="mt-4 font-titoli text-2xl font-bold uppercase text-blu-scuro">Sezioni</h2>
+            <p className="mt-1 text-zinc-700">
+              Per questioni che riguardano una sezione, trovi i riferimenti nella pagina{" "}
+              <a className={`text-blu underline ${focus}`} href="/sezioni">Sezioni</a>.
+            </p>
+          </li>
+        </ul>
       </div>
     </main>
   );

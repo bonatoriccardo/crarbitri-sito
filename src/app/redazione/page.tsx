@@ -1,9 +1,5 @@
 import Link from "next/link";
-import { ModuloNazionali } from "./modulo-nazionali";
 import { dataArticolo, type Articolo } from "@/lib/articoli";
-import { dataIt } from "@/lib/partita";
-import { nazionali } from "@/lib/nazionali";
-import { settimana } from "@/lib/risultati";
 import { clienteRedazione, NonRedattore } from "@/lib/redazione";
 
 export const metadata = { title: "Redazione", robots: { index: false, follow: false } };
@@ -17,8 +13,6 @@ export default async function Redazione() {
     .select("id, titolo, stato, pubblicato_il, aggiornato_il")
     .order("aggiornato_il", { ascending: false });
   const articoli = (data ?? []) as Pick<Articolo, "id" | "titolo" | "stato" | "pubblicato_il">[];
-  const sett = settimana(new Date());
-  const naz = await nazionali({ lunedi: sett.lunedi, domenica: "9999-12-31" });
   const bottone = "inline-block rounded bg-blu px-5 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
@@ -42,9 +36,6 @@ export default async function Redazione() {
           ))}
         </ul>
       )}
-      <h2 className="mt-10 font-titoli text-2xl font-bold uppercase text-blu-scuro">Designazioni nazionali</h2>
-      <p className="mt-1 text-sm text-zinc-600">Da lunedì {dataIt(sett.lunedi)} in avanti. Compaiono in «Designazioni».</p>
-      <ModuloNazionali elenco={naz ?? []} />
     </main>
   );
 }

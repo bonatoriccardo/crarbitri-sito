@@ -100,9 +100,8 @@ export default function Privacy() {
     {
       titolo: "Cosa pubblica questo sito",
       testo: [
-        "Il sito pubblica le designazioni e i risultati delle partite, presi dall'app Risultati: nome e sezione " +
-          "dell'arbitro designato, squadre, campo, data e punteggio. Le notizie possono contenere nomi e foto di " +
-          "persone che hanno a che fare con le partite o con le attività del Comitato.",
+        "Il sito pubblica le notizie del Comitato. Possono contenere nomi e foto di persone che hanno a che fare " +
+          "con le partite o con le attività del Comitato.",
         "Le notizie le scrive e le pubblica la redazione del Comitato, cioè le sole persone incaricate dall'amministratore. " +
           "Chi vuole la correzione o la rimozione di un nome o di una foto può chiederla ai recapiti indicati nella sezione «I tuoi diritti».",
       ],

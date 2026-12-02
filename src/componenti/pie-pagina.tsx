@@ -1,25 +1,39 @@
-import { SEZIONI } from "@/lib/contenuti";
-import { NOME_COMITATO } from "@/lib/navigazione";
+import { Marchio } from "@/componenti/marchio";
+import { RISULTATI_PUBBLICO, SEZIONI } from "@/lib/contenuti";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
+const titolo = "font-titoli text-sm font-bold uppercase tracking-[0.2em] text-oro-chiaro";
+const link = `text-white/85 hover:text-white hover:underline ${focus}`;
 
 export function PiePagina() {
   return (
-    <footer className="mt-12 bg-blu-scuro text-white">
-      <div className="mx-auto max-w-5xl px-4 py-8">
-        <p className="font-titoli text-xl font-bold uppercase tracking-wide">{NOME_COMITATO}</p>
-        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
-          {SEZIONI.map(({ id, nome }) => (
-            <li key={id}>
-              <a className={`hover:underline ${focus}`} href={`/sezioni#${id}`}>{nome}</a>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <a className={`underline ${focus}`} href="/contatti">Contatti</a>
-          <a className={`underline ${focus}`} href="/privacy">Informativa privacy</a>
-        </p>
+    <footer className="mt-auto bg-blu-notte text-white">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="lg:col-span-2">
+          <Marchio />
+          <p className="mt-4 max-w-sm text-white/75">
+            Formiamo, designiamo e accompagniamo gli arbitri di rugby del Veneto.
+          </p>
+        </div>
+        <div>
+          <p className={titolo}>Sezioni</p>
+          <ul className="mt-3 grid gap-1.5">
+            {SEZIONI.map(({ id, nome }) => (
+              <li key={id}><a className={link} href={`/sezioni#${id}`}>{nome}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className={titolo}>Utili</p>
+          <ul className="mt-3 grid gap-1.5">
+            <li><a className={link} href={RISULTATI_PUBBLICO}>Risultati e designazioni</a></li>
+            <li><a className={link} href="/diventa-arbitro">Diventa arbitro</a></li>
+            <li><a className={link} href="/contatti">Contatti</a></li>
+            <li><a className={link} href="/privacy">Informativa privacy</a></li>
+          </ul>
+        </div>
       </div>
+      <div className="h-1.5 bg-oro" />
     </footer>
   );
 }
