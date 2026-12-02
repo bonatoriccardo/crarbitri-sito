@@ -1,6 +1,6 @@
 # Sito pubblico del Comitato — progetto
 
-Data: 2 dicembre 2026. Richiesto da Riccardo. Stato: bozza da approvare.
+Data: 2 dicembre 2026. Richiesto da Riccardo. Stato: approvato da Riccardo il 2 dicembre 2026, senza Instagram (rimandato).
 
 ## 1. Perché
 
@@ -9,7 +9,7 @@ Riccardo vuole che diventi **il punto di connessione tra il mondo arbitrale e il
 - dare risalto alle attività e alle iniziative del Comitato, con articoli scritti da loro;
 - pubblicare i risultati, perché il lavoro di raccolta lo fanno i suoi arbitri (in Risultati);
 - pubblicare le designazioni della settimana, campionati regionali e nazionali;
-- integrare le pagine Instagram delle sezioni;
+- integrare le pagine Instagram delle sezioni (rimandato: §9).
 - avere tutte le pagine di contatto.
 
 ## 2. Obiettivi
@@ -45,17 +45,17 @@ Per i dati di Risultati: il sito legge il database Neon di Risultati con un uten
 
 ## 6. Le pagine
 
-Menù in alto, uguale in tutte le pagine: Notizie · Risultati · Designazioni · Sezioni · Chi siamo · Contatti, più il pulsante **Accedi** (o «Le mie app» se si è già dentro). Su telefono il menù si apre con un pulsante. Piè di pagina: contatti brevi, link alle 5 sezioni e a Instagram, informativa privacy.
+Menù in alto, uguale in tutte le pagine: Notizie · Risultati · Designazioni · Sezioni · Chi siamo · Contatti, più il pulsante **Accedi** (o «Le mie app» se si è già dentro). Su telefono il menù si apre con un pulsante. Piè di pagina: contatti brevi, link alle 5 sezioni, informativa privacy.
 
 | Indirizzo | Contenuto | Da dove arrivano i dati |
 |---|---|---|
-| `/` | Titolo e frase del Comitato; ultimi 3 articoli; risultati dell'ultimo weekend e partite del prossimo; richiamo «Diventa arbitro»; le 5 sezioni con link Instagram | Supabase (articoli), Risultati |
+| `/` | Titolo e frase del Comitato; ultimi 3 articoli; risultati dell'ultimo weekend e partite del prossimo; richiamo «Diventa arbitro» | Supabase (articoli), Risultati |
 | `/notizie` | Elenco articoli, dal più recente, con foto, titolo, riassunto, data | Supabase |
 | `/notizie/[indirizzo]` | Articolo completo | Supabase |
 | `/risultati` | Campionati attivi della stagione | Risultati |
 | `/risultati/[campionato]` | Partite per data con punteggio; classifica se il campionato ce l'ha attiva | Risultati |
 | `/designazioni` | Settimana corrente (lunedì-domenica), con frecce per la precedente e la successiva. Due blocchi: **Regionali** (partita, data, ora, campo, arbitro, sezione) e **Nazionali** (partite con arbitri veneti) | Risultati; nazionali vedi §8 |
-| `/sezioni` | Le 5 sezioni venete: città, referente, contatto, link Instagram | Testo nel codice, fornito da Riccardo |
+| `/sezioni` | Le 5 sezioni venete: città, referente, contatto | Testo nel codice, fornito da Riccardo |
 | `/chi-siamo` | Il Comitato, cosa fa, chi fa cosa (presidente/responsabile, designatori, commissione, addetto stampa) | Testo nel codice, fornito da Riccardo |
 | `/diventa-arbitro` | Poche righe: perché arbitrare, a chi rivolgersi, pulsante verso Corsi | Testo nel codice; link a corsi.crarbitrirugbyveneto.eu |
 | `/contatti` | Comitato, designazioni, per le società, sezioni, stampa | Testo nel codice, fornito da Riccardo |
@@ -69,7 +69,7 @@ Testi di Chi siamo, Sezioni, Contatti: li fornisce Riccardo. Fino ad allora la p
 - **Chi scrive**: le persone che Riccardo segna come «redazione». Nuova colonna `redattore boolean default false` sulla tabella `persona` dell'elenco unico (nuova migrazione: le vecchie non si toccano). La segna Riccardo dalla schermata Persone di Corsi o con una riga SQL; la schermata si può aggiungere dopo.
 - **Tabella** `articolo` nel Supabase dell'elenco unico: id, indirizzo (dal titolo, unico), titolo, riassunto, testo, foto (percorso), stato (bozza / pubblicato), pubblicato_il, autore (persona), creato_il, aggiornato_il. Lettura pubblica solo degli articoli pubblicati; scrittura solo ai redattori (regole RLS di Supabase).
 - **Foto**: una foto di copertina per articolo, nel deposito file di Supabase (`articoli`, lettura pubblica). Ridimensionata dal browser prima dell'invio a una larghezza ragionevole, per stare nei limiti gratuiti.
-- **Testo**: un riquadro semplice. Paragrafi separati da una riga vuota; i link si scrivono incollando l'indirizzo. Un indirizzo di un post Instagram su una riga da solo diventa il post incorporato. Niente editor complicato.
+- **Testo**: un riquadro semplice. Paragrafi separati da una riga vuota; i link si scrivono incollando l'indirizzo. Niente editor complicato.
 - **Schermata** `/redazione`: chi non è redattore vede «non hai accesso». Si scrive, si vede l'anteprima, si salva come bozza o si pubblica. Si può ritirare un articolo pubblicato.
 
 ## 8. Designazioni
@@ -84,9 +84,7 @@ Il sito del Comitato regionale (crvenetorugby.it) Risultati lo legge già per i 
 
 ## 9. Instagram
 
-- **Subito**: nella home, in Sezioni e nel piè di pagina, una scheda per sezione che porta al suo profilo Instagram. Negli articoli si può incorporare un post scelto (§7).
-- **Dopo, quando le sezioni sono pronte**: gli ultimi post di ogni sezione mostrati in automatico. Serve che ogni profilo sia un account professionale, un'app gratuita sul portale sviluppatori di Meta (a nome di Riccardo o del Comitato) e che chi gestisce ogni profilo lo colleghi una volta dal sito. Il permesso dura 60 giorni e il sito lo rinnova da solo. È una fase separata: non blocca il resto.
-- Incorporare i post richiede di aprire la politica dei contenuti del sito (proxy.ts) a instagram.com per script e riquadri, solo nelle pagine che li usano.
+Rimandato (Riccardo, 2/12): in questa fase il sito non ha nulla di Instagram. Quando si riprende: schede verso i profili delle sezioni, poi eventualmente gli ultimi post in automatico (account professionali, app gratuita sul portale sviluppatori di Meta, collegamento una volta per sezione, permesso di 60 giorni rinnovato dal sito).
 
 ## 10. Dati e sicurezza
 
@@ -105,15 +103,13 @@ Quella già in uso: blu scuro #002060, blu #025FA8, oro #9F8946, Barlow e Barlow
 1. Struttura comune (menù, piè di pagina) e pagine di testo (Chi siamo, Sezioni, Contatti, Diventa arbitro) con testi provvisori.
 2. Risultati e designazioni regionali da Risultati (copia di prova Neon).
 3. Articoli: tabella, regole, redazione, pagine pubbliche (su `crarbitri-prova`).
-4. Home con tutto insieme; Instagram a schede; informativa aggiornata.
+4. Home con tutto insieme; informativa aggiornata.
 5. Designazioni nazionali (fonte FIR o inserimento a mano).
 6. Tutto su prova.crarbitrirugbyveneto.eu per Riccardo; produzione solo col suo via.
-7. Fase separata: post Instagram automatici.
 
 ## 13. Da fornire da Riccardo
 
 - Testi e contatti di Chi siamo, Sezioni, Contatti, Diventa arbitro (si parte con testi provvisori).
-- Indirizzi dei profili Instagram delle 5 sezioni (e del Comitato, se c'è).
 - Chi fa parte della redazione.
 - Logo e qualche foto, se ci sono.
 - Consenso per il ruolo di sola lettura su Risultati e per la tabella articoli in produzione.
@@ -124,7 +120,6 @@ Quella già in uso: blu scuro #002060, blu #025FA8, oro #9F8946, Barlow e Barlow
 - **Chi è redattore**: si riconosce dalla sessione. La regola RLS lega l'utente alla persona con `persona.utente_id = auth.uid()` (il legame che il sito crea già al primo accesso) e controlla `persona.redattore`.
 - **Classifiche**: in Risultati non sono una tabella, le calcola l'app. Il sito usa le stesse regole di calcolo, copiate dal codice di Risultati (scoreboard-crv), con un test che confronta il risultato con quello che mostra l'app su un campionato vero. Stessa cosa per «quale arbitro mostrare»: si guarda nel codice di Risultati quale campo usa l'app.
 - **Designazioni nazionali**: la ricerca della fonte FIR dura al massimo mezza giornata, poi si passa all'inserimento a mano. Le inserisce qualsiasi redattore.
-- **Post Instagram negli articoli**: si caricano solo quando il visitatore preme «Mostra il post», così Instagram non riceve dati di chi non lo guarda. L'informativa lo dice.
 - **Foto**: ridimensionate a 1600 pixel di larghezza al massimo.
 - **Indirizzo di un articolo**: si fissa alla prima pubblicazione e non cambia se poi si modifica il titolo.
 - **Ordine**: tutto prima sulla prova; la produzione (ruolo di sola lettura su Risultati, tabella articoli) è un passo separato col consenso di Riccardo.
