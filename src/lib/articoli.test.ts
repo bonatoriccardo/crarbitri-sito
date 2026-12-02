@@ -30,3 +30,8 @@ test("indirizzo già usato", () => {
   assert.equal(prossimoIndirizzo("a", ["a"]), "a-2");
   assert.equal(prossimoIndirizzo("a", ["a", "a-2"]), "a-3");
 });
+
+test("la punteggiatura finale non entra nel link", () => {
+  const p = paragrafi("vedi https://x.it/p. Poi (https://y.it).")[0]!;
+  assert.deepEqual(p.filter((x) => x.tipo === "link").map((x) => x.valore), ["https://x.it/p", "https://y.it"]);
+});

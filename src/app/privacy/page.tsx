@@ -105,7 +105,7 @@ export default function Privacy() {
           "dell'arbitro designato, squadre, campo, data e punteggio. Le notizie possono contenere nomi e foto di " +
           "persone che hanno a che fare con le partite o con le attività del Comitato.",
         "Le notizie le scrive e le pubblica la redazione del Comitato, cioè le sole persone incaricate dall'amministratore. " +
-          "Chi vuole la correzione o la rimozione di un nome o di una foto può chiederla ai recapiti qui sotto, nella sezione sui diritti.",
+          "Chi vuole la correzione o la rimozione di un nome o di una foto può chiederla ai recapiti indicati nella sezione «I tuoi diritti».",
       ],
     },
     {
@@ -113,7 +113,7 @@ export default function Privacy() {
       testo: [
         "Per gli arbitri: designazioni, disponibilità dichiarate, risultati e referti inseriti, numero di telefono " +
           "(che inserisci tu, visibile a designatori e amministratori) e, se le attivi, le notifiche sul telefono. " +
-          "Risultati, classifiche e calendari delle partite sono pubblici, come oggi; i dati personali degli arbitri no.",
+          "Risultati, classifiche e calendari delle partite sono pubblici, come oggi; degli arbitri si pubblicano solo nome e sezione dell'arbitro designato, gli altri dati personali no.",
         "Gli errori tecnici dell'app vengono registrati senza dati personali, solo per correggerli.",
       ],
     },

@@ -30,7 +30,7 @@ export function paragrafi(testo: string): Parte[][] {
     .filter(Boolean)
     .map((p) =>
       p
-        .split(/(https?:\/\/[^\s<>"]+)/)
+        .split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)])/)
         .filter((v) => v !== "")
         .map((v): Parte => ({ tipo: /^https?:\/\//.test(v) ? "link" : "testo", valore: v })),
     );

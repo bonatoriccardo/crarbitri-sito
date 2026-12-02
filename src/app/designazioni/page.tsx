@@ -12,7 +12,7 @@ const spostaDi = (lunedi: string, giorni: number) =>
 
 export default async function Designazioni({ searchParams }: { searchParams: Promise<{ settimana?: string | string[] }> }) {
   const chiesta = (await searchParams).settimana;
-  // Un parametro non valido (o non di lunedì) vale la settimana corrente.
+  // Una data valida mostra la sua settimana; un parametro non valido, la settimana corrente.
   const valida = typeof chiesta === "string" && /^\d{4}-\d{2}-\d{2}$/.test(chiesta) && !isNaN(Date.parse(chiesta));
   const s = settimana(valida ? new Date(`${chiesta}T12:00:00Z`) : new Date());
   const tutte = await partite();
