@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Avviso } from "@/componenti/avviso";
 import { amministratore } from "@/lib/elenco";
@@ -9,7 +10,8 @@ export const metadata = { title: "Persone", robots: { index: false, follow: fals
 
 export default async function PaginaPersone() {
   const { utente, admin } = await amministratore();
-  if (!utente) redirect("/accedi?ritorno=/gestione/persone");
+  // Il ritorno dev'essere un indirizzo completo (ritornoSicuro): si torna sullo stesso host.
+  if (!utente) redirect(`/accedi?ritorno=${encodeURIComponent(`https://${(await headers()).get("host")}/gestione/persone`)}`);
   if (!admin) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-12">
