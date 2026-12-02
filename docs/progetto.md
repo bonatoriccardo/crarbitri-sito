@@ -129,8 +129,13 @@ poi ogni app passa al nuovo login nel suo momento tranquillo (vedi §10).
   Risultati non ce l'hanno); resta obbligatoria nell'iscrizione ai corsi.
 - La scheda tiene il collegamento alle righe di Risultati e Quiz, così la gestione
   sa in quali app esiste la persona.
-- Gestione: la schermata "Persone" della gestione di Corsi, estesa con stato,
-  sezione e ricerca. Solo Riccardo.
+- Gestione: una pagina "Persone" **sul sito** (`/gestione/persone`), solo per
+  l'amministratore: tutto l'elenco con accesso, sezione, email di accesso, ricerca e
+  invio alle app. I dati restano nel database di Corsi; il sito li legge e scrive dal
+  server con la chiave di servizio. Deciso da Riccardo il 2/12/2026, dopo la prova del
+  caricamento: nell'Anagrafica di Corsi gli arbitri si confondevano con chi segue i
+  corsi e la segreteria li vedeva. L'Anagrafica di Corsi mostra solo chi segue i corsi
+  (aspiranti, iscritti, in attesa).
 - Cambio dell'email di accesso (aspirante che riceve la federale, o arbitro che
   oggi usa un'email personale): una persona ha **un solo account** e la sua email di
   accesso può cambiare. Riccardo inserisce la federale nella scheda; il sistema cambia
