@@ -104,6 +104,7 @@ export default function Privacy() {
           "con le partite o con le attività del Comitato.",
         "Le notizie le scrive e le pubblica la redazione del Comitato, cioè le sole persone incaricate dall'amministratore. " +
           "Chi vuole la correzione o la rimozione di un nome o di una foto può chiederla ai recapiti indicati nella sezione «I tuoi diritti».",
+        "Nelle pagine Sezioni e Contatti il sito mostra il nome e l'email dei referenti, solo se la redazione li inserisce.",
       ],
     },
     {
