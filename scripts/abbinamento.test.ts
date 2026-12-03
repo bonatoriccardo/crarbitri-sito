@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { abbina, type Riga } from "./abbinamento.ts";
+import { abbina, normalizzaEmail, personaDa, type Riga } from "./abbinamento.ts";
 
 const r = (o: Partial<Riga> & Pick<Riga, "app" | "id">): Riga => ({
   email: `${o.app}${o.id}@federugby.it`, nome: "N" + o.id, cognome: "C" + o.id, sezione: "Padova",
@@ -56,6 +56,17 @@ test("Quiz con email personale e stesso nome di una riga Risultati: email_person
   assert.equal(dubbi[0]!.tipo, "email_personale");
   assert.deepEqual(dubbi[0]!.righe, ["quiz:q", "risultati:a"]);
   assert.equal(persone.length, 0);
+});
+
+test("email_personale con account Quiz federale: il dubbio lo include e la persona resta collegata al federale", () => {
+  const ris = r({ app: "risultati", id: "a", nome: "Luca", cognome: "Bianchi" });
+  const fed = r({ app: "quiz", id: "qf", email: ris.email, nome: "Luca", cognome: "Bianchi" });
+  const pers = r({ app: "quiz", id: "qp", email: "luca@gmail.com", nome: "Luca", cognome: "Bianchi" });
+  const { dubbi } = abbina([ris, fed, pers]);
+  const d = dubbi.find((x) => x.tipo === "email_personale")!;
+  assert.deepEqual([...d.righe].sort(), ["quiz:qf", "quiz:qp", "risultati:a"]);
+  const p = personaDa([pers, ris, fed], normalizzaEmail(ris.email)!);
+  assert.equal(p.collegamenti.quiz, "qf");
 });
 
 test("riga senza email: dubbio, nessuna persona", () => {

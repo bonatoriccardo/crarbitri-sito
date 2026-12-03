@@ -62,7 +62,9 @@ export function accessoDa(righe: Riga[]): Accesso {
 export function personaDa(righe: Riga[], email: string, accesso = accessoDa(righe)): PersonaDaCreare {
   const r = righe.find((x) => x.app === "risultati") ?? righe[0]!;
   const collegamenti: PersonaDaCreare["collegamenti"] = {};
-  for (const x of righe) collegamenti[x.app] ??= x.id;
+  // Prima le righe con l'email scelta: chi ha due account Quiz resta collegato a quello federale (con lo storico).
+  const ordinate = [...righe].sort((a, b) => Number(normalizzaEmail(b.email) === email) - Number(normalizzaEmail(a.email) === email));
+  for (const x of ordinate) collegamenti[x.app] ??= x.id;
   return { email, nome: r.nome, cognome: r.cognome, sezione: r.sezione, accesso, collegamenti };
 }
 
@@ -97,7 +99,8 @@ export function abbina(righe: Riga[]): { persone: PersonaDaCreare[]; dubbi: Dubb
       const stessi = inRisultati.filter((x) => nomeChiave(x) === nomeChiave(quiz[0]!));
       if (stessi.length === 1) {
         tipo = "email_personale";
-        extra = [chiaveRiga(stessi[0]!)];
+        // Tutto il gruppo dell'email federale, anche il suo account Quiz se c'è.
+        extra = gruppi.get(normalizzaEmail(stessi[0]!.email)!)?.map(chiaveRiga) ?? [chiaveRiga(stessi[0]!)];
       } else tipo = "solo_quiz";
     } else if (!ris[0] && quiz[0]?.attivo) {
       // Attivo solo in Quiz (Quiz attiva da sola le email federali): la tessera non rende arbitro, decide Riccardo (decisione 4).
@@ -110,7 +113,7 @@ export function abbina(righe: Riga[]): { persone: PersonaDaCreare[]; dubbi: Dubb
     if (tipo) {
       dubbi.push({ tipo, righe: [...chiavi, ...extra] });
       dubbiose.add(email);
-      for (const k of extra) dubbiose.add(normalizzaEmail(inRisultati.find((x) => chiaveRiga(x) === k)!.email)!);
+      for (const k of extra) dubbiose.add(normalizzaEmail(righe.find((x) => chiaveRiga(x) === k)!.email)!);
     }
   }
 
