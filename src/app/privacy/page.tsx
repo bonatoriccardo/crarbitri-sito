@@ -3,7 +3,7 @@ export const metadata = { title: "Informativa privacy" };
 
 const DPO = "dpo@federugby.it";
 
-// Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026, tranne la sezione «Cosa pubblica questo sito» (da approvare).
+// Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026 (sezione «Cosa pubblica questo sito» il 3 dicembre).
 export default function Privacy() {
   const contatto = process.env.CONTATTO_EMAIL; // come /contatti: configServer() fallisce senza le variabili della posta
   const sezioni: { titolo: string; testo: string[] }[] = [
