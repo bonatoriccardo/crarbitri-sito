@@ -8,6 +8,6 @@ export function clientBrowser() {
     configPubblica.urlSupabase,
     configPubblica.chiavePubblica,
     // Dominio condiviso: la sessione vale su tutti i sottodomini del comitato.
-    { cookieOptions: { domain: configPubblica.dominioCookie } },
+    { cookieOptions: { domain: configPubblica.dominioCookie, secure: configPubblica.cookieSicuro } },
   );
 }

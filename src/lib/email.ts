@@ -1,6 +1,6 @@
 import "server-only";
 
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { configServer } from "@/lib/config";
 import { recapito } from "@/lib/recapito";
 import { clientAdmin } from "@/lib/supabase/admin";
@@ -11,7 +11,7 @@ export { impagina, bottone, testoSicuro } from "@/lib/email-modello";
 // telefono un nome lungo viene troncato.
 const MITTENTE = "CRA Veneto";
 
-let trasporto: nodemailer.Transporter | null = null;
+let trasporto: Transporter | null = null;
 
 // Con un relay aziendale mittente e utenza coincidono; con un servizio di
 // invio no, e confonderli manderebbe la posta da un dominio estraneo.

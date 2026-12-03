@@ -44,7 +44,11 @@ export default async function proxy(richiesta: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       // Dominio condiviso con le app: la sessione rinnovata vale per tutte.
-      cookieOptions: { domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined },
+      // Solo https, come in lib/config.ts (cookieSicuro).
+      cookieOptions: {
+        domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined,
+        secure: process.env.NODE_ENV === "production",
+      },
       cookies: {
         getAll: () => richiesta.cookies.getAll(),
         setAll(daImpostare) {
