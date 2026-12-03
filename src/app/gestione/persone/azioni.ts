@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { amministratore, avvisaCorsi, cambiaEmailAccesso, type EsitoCambio } from "@/lib/elenco";
+import { amministratore, avvisaCorsi, cambiaEmailAccesso, trovaAccountPerEmail, type EsitoCambio } from "@/lib/elenco";
 import { clientAdmin } from "@/lib/supabase/admin";
 
 const schema = z.object({
@@ -47,6 +47,53 @@ export async function salvaPersona(dati: z.input<typeof schema>): Promise<EsitoC
       sezione_id: { prima: prima.sezione_id, dopo: campi.sezione_id },
       email_cambiata: email !== prima.email?.toLowerCase(),
     },
+  });
+
+  after(avvisaCorsi);
+  revalidatePath("/gestione/persone");
+  return { ok: true };
+}
+
+const nuova = z.object({
+  nome: z.string().trim().min(1),
+  cognome: z.string().trim().min(1),
+  email: z.string().trim().toLowerCase().email(),
+  accesso: z.enum(["aspirante", "arbitro", "collaboratore", "non_attivo"]),
+  sezione_id: z.string().uuid().nullable(),
+});
+
+/** Nuova persona nell'elenco, con il suo account (come il caricamento iniziale). Le app la ricevono all'invio successivo. */
+export async function aggiungiPersona(dati: z.input<typeof nuova>): Promise<EsitoCambio> {
+  const { utente, admin } = await amministratore();
+  if (!utente || !admin) return { ok: false, motivo: "Solo l'amministratore può cambiare l'elenco." };
+  const esito = nuova.safeParse(dati);
+  if (!esito.success) return { ok: false, motivo: "Dati non validi: servono nome, cognome ed email." };
+  const p = esito.data;
+
+  const db = clientAdmin();
+  const { data: doppia } = await db.from("persona").select("id").ilike("email", p.email).maybeSingle();
+  if (doppia) return { ok: false, motivo: "Questa email è già nell'elenco: cerca la persona e modificala." };
+
+  let utenteId = (await trovaAccountPerEmail(p.email))?.id;
+  if (!utenteId) {
+    const { data, error } = await db.auth.admin.createUser({ email: p.email, email_confirm: true });
+    if (error) {
+      console.error("Account non creato:", error.message);
+      return { ok: false, motivo: "Account non creato." };
+    }
+    utenteId = data.user.id;
+  }
+  const { data: creata, error } = await db.from("persona").insert({ ...p, utente_id: utenteId }).select("id").single();
+  if (error) {
+    console.error("Persona non creata:", error.message);
+    return { ok: false, motivo: "Salvataggio non riuscito." };
+  }
+  await db.from("audit_log").insert({
+    utente_id: utente.id,
+    azione: "persona_aggiunta",
+    tabella: "persona",
+    record_id: creata.id,
+    dettagli: { dal: "sito", accesso: p.accesso, sezione_id: p.sezione_id },
   });
 
   after(avvisaCorsi);
