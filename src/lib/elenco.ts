@@ -105,9 +105,11 @@ export async function cambiaEmailAccesso(personaId: string, nuovaEmail: string, 
  */
 export async function avvisaCorsi() {
   const base = process.env.CORSI_URL, segreto = process.env.CRON_SECRET;
-  if (!base || !segreto) return;
-  await fetch(`${base.replace(/\/$/, "")}/api/sincronizza`, {
+  if (!base || !segreto) return console.warn("Invio subito dell'elenco spento: mancano CORSI_URL o CRON_SECRET.");
+  const r = await fetch(`${base.replace(/\/$/, "")}/api/sincronizza`, {
     headers: { Authorization: `Bearer ${segreto}` },
+    redirect: "manual", // un rinvio ad altro dominio perderebbe il segreto: meglio vederlo nei log
     signal: AbortSignal.timeout(60_000),
   }).catch((e) => console.error("Invio dell'elenco alle app non partito:", e));
+  if (r && !r.ok) console.error("Invio dell'elenco alle app rifiutato da Corsi, risposta", r.status);
 }

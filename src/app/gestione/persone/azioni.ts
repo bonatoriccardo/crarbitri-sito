@@ -71,8 +71,10 @@ export async function aggiungiPersona(dati: z.input<typeof nuova>): Promise<Esit
   const p = esito.data;
 
   const db = clientAdmin();
-  const { data: doppia } = await db.from("persona").select("id").ilike("email", p.email).maybeSingle();
-  if (doppia) return { ok: false, motivo: "Questa email è già nell'elenco: cerca la persona e modificala." };
+  // Escape di % e _: in ilike sono caratteri jolly.
+  const { data: doppie, error: errDoppie } = await db.from("persona").select("id").ilike("email", p.email.replace(/[\\%_]/g, "\\$&")).limit(1);
+  if (errDoppie) return { ok: false, motivo: "Controllo dei doppioni non riuscito, riprova." };
+  if (doppie.length) return { ok: false, motivo: "Questa email è già nell'elenco: cerca la persona e modificala." };
 
   let utenteId = (await trovaAccountPerEmail(p.email))?.id;
   if (!utenteId) {

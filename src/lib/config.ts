@@ -70,4 +70,7 @@ export const configPubblica = {
   chiavePubblica: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
   // Vuoto in locale: il cookie resta sull'host corrente.
   dominioCookie: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined,
+  // Il cookie della sessione viaggia solo su https: su una rete pubblica
+  // nessuno lo legge di passaggio. In locale si lavora su http.
+  cookieSicuro: process.env.NODE_ENV === "production",
 };

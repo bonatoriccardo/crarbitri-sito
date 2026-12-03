@@ -11,8 +11,11 @@ import { Testata } from "@/componenti/testata";
 import { PiePagina } from "@/componenti/pie-pagina";
 
 export const metadata: Metadata = {
+  metadataBase: process.env.SITO_URL ? new URL(process.env.SITO_URL) : undefined,
   title: "Comitato Regionale Arbitri Rugby Veneto",
   description: "Il Comitato Regionale Arbitri Rugby Veneto: notizie, attività, sezioni e contatti.",
+  // Anteprima quando si condivide un link (WhatsApp, Facebook...).
+  openGraph: { siteName: "Comitato Regionale Arbitri Rugby Veneto", locale: "it_IT", type: "website", images: ["/apple-icon.png"] },
 };
 
 export const viewport: Viewport = { themeColor: "#002060" };
