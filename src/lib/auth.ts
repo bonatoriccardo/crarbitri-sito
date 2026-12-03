@@ -84,9 +84,25 @@ export async function generaLinkAccesso(
   return { url: url.toString(), codice: email_otp, tipo: verification_type };
 }
 
+/**
+ * Il codice parte solo per chi è nell'elenco e non è «non attivo»
+ * (decisione di Riccardo, 3 dicembre 2026): i nuovi entrano iscrivendosi da
+ * Corsi, che crea la loro scheda. Senza questo filtro chiunque poteva far
+ * creare account e spedire email a indirizzi a caso.
+ */
+export async function inElenco(email: string, admin = clientAdmin()) {
+  const { data, error } = await admin
+    .from("persona")
+    .select("accesso")
+    .eq("email", email.trim().toLowerCase())
+    .maybeSingle();
+  if (error) throw new Error(`Lettura dell'elenco non riuscita: ${error.message}`);
+  return Boolean(data && data.accesso !== "non_attivo");
+}
+
 export async function inviaLinkAccesso(email: string, destinazione?: string) {
   const indirizzo = email.trim().toLowerCase();
-  const { url, codice, tipo } = await generaLinkAccesso(indirizzo, destinazione);
+  const { url, codice } = await generaLinkAccesso(indirizzo, destinazione);
 
   await inviaEmail({
     a: indirizzo,
@@ -111,8 +127,4 @@ export async function inviaLinkAccesso(email: string, destinazione?: string) {
        </p>`,
     ),
   });
-
-  // Il tipo serve a chi verificherà il codice: verificarlo col tipo
-  // sbagliato consuma un tentativo per nulla.
-  return { tipo };
 }

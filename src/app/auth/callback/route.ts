@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { clientServer } from "@/lib/supabase/server";
 import { collegaPersonaAUtente } from "@/lib/collegamento";
 import { configServer } from "@/lib/config";
+import { inElenco } from "@/lib/auth";
 import { ritornoSicuro } from "@/lib/ritorno";
 
 /**
@@ -32,6 +33,13 @@ export async function GET(richiesta: NextRequest) {
   if (error) {
     console.error("Scambio del codice Google fallito:", error.message);
     redirect(`/accedi?errore=google_fallito${aReplica}`);
+  }
+
+  // Come per il codice via email: entra solo chi è nell'elenco e non è «non attivo».
+  const { data } = await supabase.auth.getUser();
+  if (!(await inElenco(data.user?.email ?? ""))) {
+    await supabase.auth.signOut();
+    redirect(`/accedi?errore=non_in_elenco${aReplica}`);
   }
 
   await collegaPersonaAUtente();

@@ -16,6 +16,8 @@ const MESSAGGI: Record<string, string> = {
   google_annullato: "Accesso con Google interrotto. Puoi riprovare o usare il codice via email.",
   google_fallito:
     "L'accesso con Google non è riuscito. Riprova, oppure entra con il codice via email.",
+  non_in_elenco:
+    "Questo account Google non è nell'elenco del Comitato. Se vuoi diventare arbitro, iscriviti a un corso dalla pagina «Diventa arbitro».",
 };
 
 export default async function PaginaAccesso({

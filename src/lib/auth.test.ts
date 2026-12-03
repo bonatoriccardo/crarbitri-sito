@@ -10,7 +10,7 @@ Object.assign(process.env, {
   SMTP_USER: "posta@esempio.it",
   SMTP_PASSWORD: "x",
 });
-const { generaLinkAccesso } = await import("./auth.ts");
+const { generaLinkAccesso, inElenco } = await import("./auth.ts");
 
 // Client admin finto: risponde come Supabase a generateLink, senza rete.
 function adminFinto(esiti: Array<{ error: unknown }> = [{ error: null }]) {
@@ -61,4 +61,26 @@ test("persona senza utenza: ripiega sul link di iscrizione", async () => {
   const r = await generaLinkAccesso("nuova@b.it", undefined, admin);
   assert.deepEqual(chiamate.map((c) => c.type), ["magiclink", "signup"]);
   assert.equal(r.tipo, "signup");
+});
+
+// Elenco finto: risponde come persona.select("accesso").eq("email", …).maybeSingle().
+function elencoFinto(righe: Record<string, string>) {
+  return {
+    from: () => ({
+      select: () => ({
+        eq: (_: string, email: string) => ({
+          maybeSingle: async () => ({ data: righe[email] ? { accesso: righe[email] } : null, error: null }),
+        }),
+      }),
+    }),
+  } as never;
+}
+
+test("il codice parte solo per chi è in elenco e non è «non attivo»", async () => {
+  const db = elencoFinto({ "a@x.it": "arbitro", "b@x.it": "aspirante", "c@x.it": "collaboratore", "d@x.it": "non_attivo" });
+  assert.equal(await inElenco(" A@x.it ", db), true);
+  assert.equal(await inElenco("b@x.it", db), true);
+  assert.equal(await inElenco("c@x.it", db), true);
+  assert.equal(await inElenco("d@x.it", db), false);
+  assert.equal(await inElenco("sconosciuto@x.it", db), false);
 });
