@@ -6,6 +6,8 @@
   --color-blu: #025fa8;
   --color-oro: #9f8946;
   --color-oro-chiaro: #c9b679;
+  /* Per scritte piccole su fondo chiaro: contrasto 5,2:1 (l'oro normale su bianco è 3,4:1). */
+  --color-oro-scuro: #7d6b33;
   --color-carta: #f5f3ee;
   --font-testo: "Barlow", system-ui, sans-serif;
   --font-titoli: "Barlow Condensed", "Barlow", system-ui, sans-serif;
