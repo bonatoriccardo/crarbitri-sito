@@ -18,7 +18,10 @@ export default async function Redazione() {
     <main className="mx-auto max-w-2xl px-4 py-12">
       <span aria-hidden="true" className="block h-1 w-10 rounded-full bg-oro" />
       <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">Redazione</h1>
-      <Link href="/redazione/articolo/nuovo" className={`${bottone} mt-6`}>Nuovo articolo</Link>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/redazione/articolo/nuovo" className={bottone}>Nuovo articolo</Link>
+        <Link href="/redazione/pagine" className={bottone}>Testi delle pagine</Link>
+      </div>
       <h2 className="mt-10 font-titoli text-2xl font-bold uppercase text-blu-scuro">Articoli</h2>
       {error ? (
         <p role="alert" className="mt-3 text-red-800">Non riesco a leggere gli articoli. Riprova più tardi.</p>

@@ -4,7 +4,7 @@ export const PROVVISORIO = true;
 // L'app Risultati è pubblica: risultati, classifiche e designazioni stanno lì.
 export const RISULTATI_PUBBLICO = "https://risultati.crarbitrirugbyveneto.eu";
 
-export const SEZIONI: { id: string; nome: string; descrizione: string; referente?: string; email?: string }[] = [
+export const SEZIONI: { id: string; nome: string; descrizione: string }[] = [
   { id: "padova", nome: "Padova", descrizione: "Sezione arbitri di Padova." },
   { id: "rovigo", nome: "Rovigo", descrizione: "Sezione arbitri di Rovigo." },
   { id: "san-dona", nome: "San Donà", descrizione: "Sezione arbitri di San Donà." },

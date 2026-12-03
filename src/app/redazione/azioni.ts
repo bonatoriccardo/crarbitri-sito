@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { indirizzoDaTitolo, prossimoIndirizzo } from "@/lib/articoli";
 import { clientServer } from "@/lib/supabase/server";
+import { CHIAVI_TESTI, PREDEFINITI } from "@/lib/testi-sito";
 
 type Esito = { errore?: string; id?: string };
 
@@ -87,5 +88,23 @@ export async function eliminaArticolo(id: string): Promise<Esito> {
   const { data, error } = await r.supabase.from("articolo").delete().eq("id", id).eq("stato", "bozza").select("id");
   if (error || !data?.length) return { errore: "Non è stato possibile eliminare. Riprova." };
   tutti();
+  return {};
+}
+
+// Testi delle pagine: si salvano solo le chiavi conosciute; un testo vuoto fa tornare quello provvisorio.
+export async function salvaTesti(dati: FormData): Promise<Esito> {
+  const r = await redattore();
+  if (!r) return { errore: NO };
+  const righe = [...dati.entries()]
+    .filter(([k, v]) => CHIAVI_TESTI.has(k) && typeof v === "string")
+    .map(([chiave, v]) => ({ chiave, testo: (v as string).trim(), aggiornato_il: new Date().toISOString() }))
+    // Il testo provvisorio lasciato com'è non si salva: la pagina resta segnata come provvisoria.
+    .map((x) => (x.testo === PREDEFINITI[x.chiave]?.trim() ? { ...x, testo: "" } : x));
+  if (righe.some((x) => x.testo.length > 10000)) return { errore: "Un testo è troppo lungo (massimo 10.000 caratteri)." };
+  const email = righe.find((x) => x.chiave.endsWith("-email") && x.testo && !z.string().email().safeParse(x.testo).success);
+  if (email) return { errore: `Email non valida: ${email.testo}` };
+  const { error } = await r.supabase.from("testo_sito").upsert(righe);
+  if (error) return { errore: "Non è stato possibile salvare. Riprova." };
+  for (const p of ["/chi-siamo", "/diventa-arbitro", "/contatti", "/sezioni", "/redazione/pagine"]) revalidatePath(p);
   return {};
 }

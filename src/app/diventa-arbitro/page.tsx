@@ -1,6 +1,7 @@
 import { IconaFreccia } from "@/componenti/icone";
 import { Intestazione } from "@/componenti/intestazione";
 import { Provvisorio } from "@/componenti/provvisorio";
+import { salvato, testiSalvati, testo } from "@/lib/testi-sito";
 
 export const metadata = { title: "Diventa arbitro" };
 
@@ -10,7 +11,10 @@ const PASSI = [
   { nome: "Scendi in campo", testo: "Le prime partite le arbitri con il sostegno della sezione più vicina." },
 ];
 
-export default function DiventaArbitro() {
+export const dynamic = "force-dynamic";
+
+export default async function DiventaArbitro() {
+  const t = await testiSalvati();
   // Letta direttamente: configServer() fallisce se mancano le variabili della posta, e questa pagina è pubblica.
   const corsi = process.env.CORSI_URL;
   return (
@@ -18,10 +22,10 @@ export default function DiventaArbitro() {
       <Intestazione
         occhiello="Entra in squadra"
         titolo="Diventa arbitro"
-        sotto="Arbitrare è un modo di vivere il rugby da dentro, con il rispetto del gioco al centro. Non serve aver giocato: servono curiosità e voglia di imparare."
+        sotto={testo(t, "diventa-arbitro")}
       />
       <div className="mx-auto max-w-6xl px-4 py-12">
-        <Provvisorio />
+        <Provvisorio nascondi={salvato(t, "diventa-arbitro")} />
         <ol className="grid gap-5 md:grid-cols-3">
           {PASSI.map((p, i) => (
             <li key={p.nome} className="rounded-sm bg-white p-6 shadow-sm ring-1 ring-zinc-200">
