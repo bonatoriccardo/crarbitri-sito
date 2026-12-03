@@ -14,7 +14,7 @@ function politicaContenuti(contrassegno: string, urlSupabase: string) {
     `script-src 'self' 'nonce-${contrassegno}' 'strict-dynamic'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
     // React usa gli stili in linea per gli attributi `style`.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob: ${urlSupabase}`,
     "font-src 'self'",
     // Il browser parla direttamente con Supabase per l'accesso e il rinnovo.
     `connect-src 'self' ${urlSupabase}`,

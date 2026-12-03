@@ -60,6 +60,7 @@ Un sito unico, crarbitrirugbyveneto.eu, con pagina di accesso propria (/accedi).
 - Task 13 (2 dicembre 2026, mattina): script di caricamento dell'elenco con i casi dubbi, codice e prove automatiche; mai lanciato su database.
 - Task 7 (2 dicembre 2026, mattina): Corsi in produzione su corsi.crarbitrirugbyveneto.eu, il vecchio indirizzo rimanda lì; email di accesso con i link nuovi. Le variabili del login unico in produzione restano per il Task 14.
 - Task 14, 2 dicembre 2026 pomeriggio: sito online su crarbitrirugbyveneto.eu (codici via Brevo) e Corsi in produzione col login unico; migrazione dell'elenco e hook attivi sul Corsi vero. L'elenco vero ha ancora solo le persone di Corsi (aspiranti).
+- Sito pubblico (online il 3 dicembre 2026): notizie con redazione, pagine Chi siamo, Sezioni, Contatti, Diventa arbitro; tutti i testi si modificano da Redazione → «Testi delle pagine» (tabella testo_sito). Migrazioni sito_pubblico e testi_sito applicate al Corsi vero da Riccardo (copia in copia.persona_2026_12_03_pre_sito); redattori: i 2 admin di Corsi. Informativa approvata. Instagram rimandato. Risultati e designazioni non stanno sul sito: si rimanda all'app Risultati.
 - Prossimo passo: caricamento dell'elenco (script del Task 13) dal PC personale di Riccardo, poi Quiz, Risultati e Referto nel loro momento tranquillo. Informativa privacy da approvare prima di annunciare il sito.
 - Da decidere: come eseguire il lavoro (consigliato: revisione a ogni passo) e la data della prossima finestra di quiz ufficiale.
 
