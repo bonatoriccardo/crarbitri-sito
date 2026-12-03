@@ -11,7 +11,13 @@ type Props = { params: Promise<{ indirizzo: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const a = await articoloDa((await params).indirizzo);
-  return a ? { title: a.titolo, description: a.riassunto || undefined } : { title: "Notizie" };
+  if (!a) return { title: "Notizia non trovata" };
+  const description = a.riassunto || undefined;
+  return {
+    title: a.titolo,
+    description,
+    openGraph: { type: "article", title: a.titolo, description, publishedTime: a.pubblicato_il ?? undefined, images: a.foto ? [urlFoto(a.foto)] : ["/apple-icon.png"] },
+  };
 }
 
 export default async function Notizia({ params }: Props) {
