@@ -260,8 +260,8 @@ function AccessoGoogle({ ritorno }: { ritorno: string }) {
         </div>
       )}
       <p className="mt-2 text-center text-xs text-zinc-500">
-        Va bene qualunque account Google, compreso un indirizzo Gmail. È la via
-        più rapida: non devi aspettare nessuna email.
+        Usa l&apos;account Google con l&apos;email che il Comitato ha in elenco.
+        È la via più rapida: non devi aspettare nessuna email.
       </p>
     </div>
   );
