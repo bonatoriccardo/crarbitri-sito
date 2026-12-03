@@ -1,18 +1,20 @@
 import { Marchio } from "@/componenti/marchio";
 import { RISULTATI_PUBBLICO, SEZIONI } from "@/lib/contenuti";
+import { testiSalvati, testo } from "@/lib/testi-sito";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
 const titolo = "font-titoli text-sm font-bold uppercase tracking-[0.2em] text-oro-chiaro";
 const link = `text-white/85 hover:text-white hover:underline ${focus}`;
 
-export function PiePagina() {
+export async function PiePagina() {
+  const t = await testiSalvati();
   return (
     <footer className="mt-auto bg-blu-notte text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <Marchio />
           <p className="mt-4 max-w-sm text-white/75">
-            Formiamo, designiamo e accompagniamo gli arbitri di rugby del Veneto.
+            {testo(t, "piede")}
           </p>
         </div>
         <div>

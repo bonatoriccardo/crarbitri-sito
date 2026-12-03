@@ -1,18 +1,19 @@
 import { Intestazione } from "@/componenti/intestazione";
 import { SchedaNotizia } from "@/componenti/scheda-notizia";
 import { ultimiArticoli } from "@/lib/articoli";
+import { testiSalvati, testo } from "@/lib/testi-sito";
 
 export const metadata = { title: "Notizie" };
 export const dynamic = "force-dynamic";
 
 export default async function Notizie() {
-  const [prima, ...altre] = await ultimiArticoli(50);
+  const [[prima, ...altre], t] = await Promise.all([ultimiArticoli(50), testiSalvati()]);
   return (
     <main>
-      <Intestazione occhiello="Dal Comitato" titolo="Notizie" sotto="Attività, iniziative e storie degli arbitri veneti." />
+      <Intestazione occhiello={testo(t, "notizie-occhiello")} titolo={testo(t, "notizie-titolo")} sotto={testo(t, "notizie-sotto") || undefined} />
       <div className="mx-auto max-w-6xl px-4 py-12">
         {!prima ? (
-          <p className="rounded-sm bg-carta p-8 text-center text-lg text-zinc-700">Le prime notizie arrivano presto.</p>
+          <p className="rounded-sm bg-carta p-8 text-center text-lg text-zinc-700">{testo(t, "notizie-vuoto")}</p>
         ) : (
           <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <li className="flex md:col-span-2 lg:col-span-3"><SchedaNotizia a={prima} grande Titolo="h2" /></li>

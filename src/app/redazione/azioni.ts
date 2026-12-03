@@ -105,6 +105,6 @@ export async function salvaTesti(dati: FormData): Promise<Esito> {
   if (email) return { errore: `Email non valida: ${email.testo}` };
   const { error } = await r.supabase.from("testo_sito").upsert(righe);
   if (error) return { errore: "Non è stato possibile salvare. Riprova." };
-  for (const p of ["/chi-siamo", "/diventa-arbitro", "/contatti", "/sezioni", "/redazione/pagine"]) revalidatePath(p);
+  revalidatePath("/", "layout"); // i testi stanno in tutte le pagine, piè di pagina compreso
   return {};
 }

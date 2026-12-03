@@ -12,7 +12,7 @@ export default async function Sezioni() {
   const t = await testiSalvati();
   return (
     <main>
-      <Intestazione occhiello="Sul territorio" titolo="Le sezioni" sotto="Cinque sezioni, vicine agli arbitri e alle società di tutta la regione." />
+      <Intestazione occhiello={testo(t, "sezioni-occhiello")} titolo={testo(t, "sezioni-titolo")} sotto={testo(t, "sezioni-sotto") || undefined} />
       <div className="mx-auto max-w-6xl px-4 py-12">
         <Provvisorio nascondi={SEZIONI.every((s) => salvato(t, `sezione-${s.id}`))} />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

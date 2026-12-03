@@ -14,10 +14,10 @@ export default async function Contatti() {
   const t = await testiSalvati();
   const altri = testo(t, "contatti");
   // Letta direttamente: configServer() fallisce se mancano le variabili della posta, e questa pagina è pubblica.
-  const email = process.env.CONTATTO_EMAIL;
+  const email = testo(t, "contatti-email") || process.env.CONTATTO_EMAIL;
   return (
     <main>
-      <Intestazione occhiello="Scrivici" titolo="Contatti" />
+      <Intestazione occhiello={testo(t, "contatti-occhiello")} titolo={testo(t, "contatti-titolo")} sotto={testo(t, "contatti-sotto") || undefined} />
       <div className="mx-auto max-w-6xl px-4 py-12">
         <Provvisorio nascondi={salvato(t, "contatti")} />
         <ul className="grid gap-5 md:grid-cols-2">
@@ -34,8 +34,8 @@ export default async function Contatti() {
             <span className="grid size-12 place-items-center rounded-sm bg-blu-scuro text-oro-chiaro"><IconaPunto /></span>
             <h2 className="mt-4 font-titoli text-2xl font-bold uppercase text-blu-scuro">Sezioni</h2>
             <p className="mt-1 text-zinc-700">
-              Per questioni che riguardano una sezione, trovi i riferimenti nella pagina{" "}
-              <a className={`text-blu underline ${focus}`} href="/sezioni">Sezioni</a>.
+              {testo(t, "contatti-sezioni")}{" "}
+              <a className={`text-blu underline ${focus}`} href="/sezioni">Vai alle sezioni</a>
             </p>
           </li>
         </ul>
