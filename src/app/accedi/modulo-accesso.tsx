@@ -11,9 +11,6 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
   const [email, setEmail] = useState("");
   const [stato, setStato] = useState<Stato>("compilazione");
   const [errore, setErrore] = useState<string | null>(null);
-  // Di che natura e' il codice appena spedito: serve per verificarlo senza
-  // tirare a indovinare, e ogni tentativo sbagliato ne consumerebbe uno.
-  const [tipo, setTipo] = useState<string | null>(null);
 
   async function invia(evento: React.FormEvent) {
     evento.preventDefault();
@@ -33,8 +30,6 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
       return;
     }
 
-    const dati = await risposta.json().catch(() => ({}));
-    setTipo(dati.tipo ?? null);
     setStato("inviato");
   }
 
@@ -43,19 +38,22 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
       <div className="mt-8 space-y-6">
         <Avviso tono="conferma" titolo="Controlla la posta">
           <p className="mt-1">
-            Abbiamo scritto a <strong>{email}</strong>. Nell&apos;email trovi un
-            codice: digitalo qui sotto. In alternativa puoi premere il
+            Se <strong>{email}</strong> è nell&apos;elenco del Comitato, ti
+            abbiamo scritto. Nell&apos;email trovi un codice: digitalo qui sotto. In alternativa puoi premere il
             pulsante nella stessa email. Codice e pulsante valgono {durata}.
           </p>
           <p className="mt-2">
             L&apos;email può impiegare qualche minuto ad arrivare: se non la
             vedi, guarda anche nella cartella dello spam.
           </p>
+          <p className="mt-2">
+            Non sei ancora nell&apos;elenco? Per diventare arbitro iscriviti a
+            un corso: <a href="/diventa-arbitro" className="underline">scopri come</a>.
+          </p>
         </Avviso>
 
         <ModuloCodice
           email={email}
-          tipo={tipo}
           ritorno={ritorno}
           onRicomincia={() => {
             setStato("compilazione");
@@ -130,12 +128,10 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
  */
 function ModuloCodice({
   email,
-  tipo,
   ritorno,
   onRicomincia,
 }: {
   email: string;
-  tipo: string | null;
   ritorno: string;
   onRicomincia: () => void;
 }) {
@@ -151,7 +147,7 @@ function ModuloCodice({
     const risposta = await chiamata("/api/accesso/codice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, codice, tipo: tipo ?? "magiclink" }),
+      body: JSON.stringify({ email, codice }),
     });
 
     if (!risposta.ok) {

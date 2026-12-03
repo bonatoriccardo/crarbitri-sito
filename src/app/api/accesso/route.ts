@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { inviaLinkAccesso } from "@/lib/auth";
+import { inElenco, inviaLinkAccesso } from "@/lib/auth";
 import { configServer } from "@/lib/config";
 import { ritornoSicuro } from "@/lib/ritorno";
 
@@ -49,20 +49,21 @@ export async function POST(richiesta: Request) {
 
   ultimoInvio.set(email, adesso);
 
-  let tipo: string;
   try {
-    ({ tipo } = await inviaLinkAccesso(email, ritornoSicuro(esito.data.ritorno ?? null, configServer().SITO_URL)));
+    if (await inElenco(email)) {
+      await inviaLinkAccesso(email, ritornoSicuro(esito.data.ritorno ?? null, configServer().SITO_URL));
+    } else {
+      console.info("Codice non inviato: email fuori elenco o non attiva.");
+    }
   } catch (errore) {
     console.error("Invio link di accesso fallito:", errore);
-    // All'utente non diciamo se l'indirizzo esiste: eviterebbe di far capire
-    // dall'esterno chi e' iscritto e chi no.
     return NextResponse.json(
       { errore: "Non siamo riusciti a inviare l'email. Riprova tra qualche minuto." },
       { status: 500 },
     );
   }
 
-  // Il tipo non e' un segreto — vale «magiclink» o «signup» — e torna
-  // indietro col codice, cosi' la verifica non deve tirare a indovinare.
-  return NextResponse.json({ ok: true, tipo });
+  // Stessa risposta per chi è in elenco e per chi non c'è: dall'esterno non
+  // si deve capire chi è iscritto.
+  return NextResponse.json({ ok: true });
 }

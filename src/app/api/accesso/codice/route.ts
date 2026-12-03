@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { clientServer } from "@/lib/supabase/server";
 import { collegaPersonaAUtente } from "@/lib/collegamento";
 import { creaRegistro, bloccato, segnaFallimento, segnaRiuscita } from "@/lib/tentativi";
@@ -21,7 +20,6 @@ const schema = z.object({
   // una costante: qui ne genera otto, ma altrove sono sei. Fissarne una sola
   // avrebbe fatto rifiutare ogni codice valido.
   codice: z.string().regex(/^\d{6,10}$/),
-  tipo: z.enum(["magiclink", "signup", "email"]),
 });
 
 // Il conteggio sta in un modulo a parte perche' e' logica di sicurezza e
@@ -66,7 +64,9 @@ export async function POST(richiesta: Request) {
   const { error } = await supabase.auth.verifyOtp({
     email,
     token: esito.data.codice,
-    type: esito.data.tipo as EmailOtpType,
+    // «email» vale sia per il primo accesso sia per i successivi: cosi' il
+    // sito non deve sapere (ne' dire) se l'account esiste gia'.
+    type: "email",
   });
 
   if (error) {
