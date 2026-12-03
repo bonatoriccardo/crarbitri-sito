@@ -16,7 +16,7 @@ export default async function Area() {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims as { nome?: string; accesso?: Accesso } | undefined;
   const app = appPerAccesso(claims?.accesso ?? null);
-  const { data: ruolo } = await supabase.rpc("ruolo_corrente");
+  const [{ data: redattore }, { data: ruolo }] = await Promise.all([supabase.rpc("sono_redattore"), supabase.rpc("ruolo_corrente")]);
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
@@ -24,6 +24,13 @@ export default async function Area() {
       <h1 className="mt-3 font-titoli text-4xl font-bold uppercase tracking-wide text-blu-scuro">
         Ciao{claims?.nome ? ` ${claims.nome}` : ""}
       </h1>
+
+      {redattore === true && (
+        <a href="/redazione" className="mt-8 block rounded border border-zinc-300 p-4 hover:border-blu focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro">
+          <span className="font-titoli text-2xl font-bold uppercase text-blu-scuro">Redazione</span>
+          <span className="mt-1 block text-zinc-600">Scrivi e pubblica le notizie del sito.</span>
+        </a>
+      )}
 
       {app.length > 0 ? (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -64,9 +71,6 @@ export default async function Area() {
           Esci
         </button>
       </form>
-      <footer className="mt-12 border-t border-zinc-200 pt-4 text-sm text-zinc-500">
-        <a className="underline" href="/privacy">Informativa privacy</a>
-      </footer>
     </main>
   );
 }
