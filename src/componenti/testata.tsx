@@ -49,7 +49,7 @@ export async function Testata() {
                 <path className="hidden group-open:block" d="M6 6l12 12M18 6L6 18" />
               </svg>
             </summary>
-            <nav aria-label="Principale (mobile)" className="absolute right-0 top-full mt-3 flex w-60 flex-col gap-3 border-t-4 border-oro bg-blu-notte p-5 shadow-xl">
+            <nav aria-label="Principale (mobile)" className="absolute right-0 top-full mt-3 flex w-60 flex-col gap-1 border-t-4 [&>a]:py-2 border-oro bg-blu-notte p-5 shadow-xl">
               {voci}
             </nav>
           </details>

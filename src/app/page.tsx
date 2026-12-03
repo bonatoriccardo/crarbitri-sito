@@ -9,7 +9,7 @@ import { testiSalvati, testo } from "@/lib/testi-sito";
 export const dynamic = "force-dynamic";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
-const occhiello = "font-titoli text-sm font-bold uppercase tracking-[0.25em] text-oro";
+const occhiello = "font-titoli text-sm font-bold uppercase tracking-[0.25em] text-oro-scuro";
 const titolo = "mt-1 font-titoli text-4xl font-extrabold uppercase leading-none text-blu-scuro sm:text-5xl";
 const bottone = `inline-flex min-h-12 items-center gap-2 rounded-sm px-6 font-titoli text-xl font-bold uppercase tracking-wide transition-colors ${focus}`;
 
