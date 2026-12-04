@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   description: "Il Comitato Regionale Arbitri Rugby Veneto: notizie, attività, sezioni e contatti.",
   // Anteprima quando si condivide un link (WhatsApp, Facebook...).
   openGraph: { siteName: "Comitato Regionale Arbitri Rugby Veneto", locale: "it_IT", type: "website", images: ["/apple-icon.png"] },
+  // iPhone: nome sotto l'icona quando si aggiunge alla schermata Home.
+  appleWebApp: { capable: true, title: "CRA Veneto" },
 };
 
 export const viewport: Viewport = { themeColor: "#002060" };
