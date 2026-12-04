@@ -23,7 +23,7 @@ export async function salvaPersona(dati: z.input<typeof schema>): Promise<EsitoC
   const { id, email, unisci, ...campi } = esito.data;
 
   const db = clientAdmin();
-  const { data: prima } = await db.from("persona").select("accesso, sezione_id, email").eq("id", id).maybeSingle();
+  const { data: prima } = await db.from("persona").select("accesso, sezione_id, email, utente_id").eq("id", id).maybeSingle();
   if (!prima) return { ok: false, motivo: "Persona non trovata." };
 
   if (email !== prima.email?.toLowerCase()) {
@@ -35,6 +35,14 @@ export async function salvaPersona(dati: z.input<typeof schema>): Promise<EsitoC
   if (error) {
     console.error("Accesso non aggiornato:", error.message);
     return { ok: false, motivo: "Salvataggio non riuscito." };
+  }
+  // Chi diventa non attivo non deve poter rientrare con Face ID: il codice
+  // non gli arriva piu', la passkey invece aprirebbe ancora la porta.
+  if (campi.accesso === "non_attivo" && prima.accesso !== "non_attivo" && prima.utente_id) {
+    const { data: passkey } = await db.auth.admin.passkey.listPasskeys({ userId: prima.utente_id });
+    for (const { id: passkeyId } of passkey ?? []) {
+      await db.auth.admin.passkey.deletePasskey({ userId: prima.utente_id, passkeyId });
+    }
   }
   await db.from("audit_log").insert({
     utente_id: utente.id,
