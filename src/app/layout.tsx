@@ -9,6 +9,7 @@ import "@fontsource/barlow-condensed/800-italic.css";
 import "./globals.css";
 import { Testata } from "@/componenti/testata";
 import { PiePagina } from "@/componenti/pie-pagina";
+import { Statistiche } from "@/componenti/statistiche";
 
 export const metadata: Metadata = {
   metadataBase: process.env.SITO_URL ? new URL(process.env.SITO_URL) : undefined,
@@ -30,6 +31,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <Testata />
         {children}
         <PiePagina />
+        <Statistiche />
       </body>
     </html>
   );
