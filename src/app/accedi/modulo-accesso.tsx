@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { clientBrowser } from "@/lib/supabase/client";
 import { Avviso } from "@/componenti/avviso";
 import { chiamata } from "@/lib/rete";
@@ -112,6 +112,8 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
         <span className="h-px flex-1 bg-zinc-200" />
       </div>
 
+      <AccessoPasskey ritorno={ritorno} />
+
       <AccessoGoogle ritorno={ritorno} />
     </div>
   );
@@ -138,6 +140,7 @@ function ModuloCodice({
   const [codice, setCodice] = useState("");
   const [inCorso, setInCorso] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
+  const [offerta, setOfferta] = useState(false);
 
   async function verifica(evento: React.FormEvent) {
     evento.preventDefault();
@@ -157,10 +160,19 @@ function ModuloCodice({
       return;
     }
 
+    // Chi ha Face ID o impronta e non l'ha ancora attivato se lo vede
+    // proporre qui: la volta dopo, in ogni app, non serve piu' il codice.
+    if (await offriPasskey()) {
+      setOfferta(true);
+      return;
+    }
+
     // Ricaricamento completo e non navigazione interna: i cookie di sessione
     // sono appena cambiati, e le pagine gia' in memoria non lo sanno.
     window.location.assign(ritorno);
   }
+
+  if (offerta) return <OffertaPasskey ritorno={ritorno} />;
 
   return (
     <form onSubmit={verifica} className="space-y-4">
@@ -199,6 +211,137 @@ function ModuloCodice({
         Usa un altro indirizzo, o richiedi un nuovo codice
       </button>
     </form>
+  );
+}
+
+/** Il dispositivo ha Face ID, impronta o simili (non una chiavetta esterna). */
+async function faceIdDisponibile() {
+  if (typeof window === "undefined" || !window.PublicKeyCredential) return false;
+  return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+}
+
+/** Proporre di attivare Face ID: il dispositivo lo permette e l'account non ha ancora passkey. */
+async function offriPasskey() {
+  if (!(await faceIdDisponibile())) return false;
+  const { data, error } = await clientBrowser().auth.passkey.list();
+  return !error && data.length === 0;
+}
+
+/**
+ * Accesso con Face ID o impronta (passkey).
+ *
+ * Risolve il problema degli iPhone meglio del codice: la passkey sta nel
+ * portachiavi del telefono, che e' condiviso da tutte le app installate,
+ * mentre i cookie no. Si crea solo dopo essere entrati col codice o con
+ * Google, quindi la mail dell'elenco resta il requisito.
+ */
+function AccessoPasskey({ ritorno }: { ritorno: string }) {
+  const [disponibile, setDisponibile] = useState(false);
+  const [inCorso, setInCorso] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  useEffect(() => {
+    faceIdDisponibile().then(setDisponibile);
+  }, []);
+
+  if (!disponibile) return null;
+
+  async function entra() {
+    setInCorso(true);
+    setErrore(null);
+
+    const { error } = await clientBrowser().auth.signInWithPasskey();
+    if (error) {
+      // Annullato, scaduto o nessuna passkey: per chi legge e' la stessa cosa.
+      setErrore(
+        "Accesso con Face ID non riuscito. Se non l'hai ancora attivato, entra con il codice: te lo proponiamo subito dopo.",
+      );
+      setInCorso(false);
+      return;
+    }
+
+    const risposta = await chiamata("/api/accesso/passkey", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!risposta.ok) {
+      const dati = await risposta.json().catch(() => ({}));
+      setErrore(dati.errore ?? "Accesso non riuscito. Riprova.");
+      setInCorso(false);
+      return;
+    }
+
+    window.location.assign(ritorno);
+  }
+
+  return (
+    <div>
+      <button
+        onClick={entra}
+        disabled={inCorso}
+        className="w-full rounded-lg border border-blu-scuro bg-white px-6 py-3.5 font-semibold text-blu-scuro transition hover:bg-zinc-50 disabled:opacity-60"
+      >
+        {inCorso ? "Verifica in corso…" : "Accedi con Face ID o impronta"}
+      </button>
+      {errore && (
+        <div className="mt-3">
+          <Avviso tono="attenzione">{errore}</Avviso>
+        </div>
+      )}
+      <p className="mt-2 text-center text-xs text-zinc-500">
+        Funziona se l&apos;hai già attivato dopo un accesso con il codice.
+      </p>
+    </div>
+  );
+}
+
+/** Dopo l'accesso col codice: proposta di attivare Face ID per le volte successive. */
+function OffertaPasskey({ ritorno }: { ritorno: string }) {
+  const [inCorso, setInCorso] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  async function attiva() {
+    setInCorso(true);
+    setErrore(null);
+    const { error } = await clientBrowser().auth.registerPasskey();
+    // Gia' presente su questo dispositivo: va bene cosi'.
+    if (error && error.code !== "webauthn_credential_exists") {
+      setErrore("Non siamo riusciti ad attivarlo. Pazienza: puoi riprovare al prossimo accesso.");
+      setInCorso(false);
+      return;
+    }
+    window.location.assign(ritorno);
+  }
+
+  return (
+    <div className="space-y-4">
+      <Avviso tono="conferma" titolo="Sei dentro">
+        <p className="mt-1">
+          Vuoi entrare con <strong>Face ID o impronta</strong> la prossima volta?
+          Niente più email e codici, in tutte le app del Comitato su questo
+          telefono.
+        </p>
+      </Avviso>
+
+      {errore && <Avviso tono="attenzione">{errore}</Avviso>}
+
+      <button
+        type="button"
+        onClick={attiva}
+        disabled={inCorso}
+        className="w-full rounded-lg bg-blu-scuro px-6 py-3.5 font-semibold text-white transition hover:bg-blu disabled:opacity-60"
+      >
+        {inCorso ? "Attivazione…" : "Sì, attiva Face ID o impronta"}
+      </button>
+      <button
+        type="button"
+        onClick={() => window.location.assign(ritorno)}
+        className="w-full text-sm font-semibold text-blu-scuro underline underline-offset-2"
+      >
+        Non ora, continua
+      </button>
+    </div>
   );
 }
 
