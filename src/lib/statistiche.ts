@@ -30,16 +30,17 @@ export function unisci(elenchi: Riga[][], chiave: string, quante = 5): Voce[] {
   return [...somma.values()].sort((a, b) => b.pagine - a.pagine).slice(0, quante);
 }
 
-async function leggi(token: string, cosa: "count" | "aggregate", progetto: string, giorni: number, per?: string) {
+async function leggi(token: string, progetto: string, giorni: number, per: string) {
   const fine = new Date();
   const q = new URLSearchParams({
     teamId: TEAM,
     projectId: progetto,
     since: new Date(fine.getTime() - giorni * 86_400_000).toISOString(),
     until: fine.toISOString(),
+    by: per,
+    limit: "10",
   });
-  if (per) q.set("by", per), q.set("limit", "10");
-  const r = await fetch(`${API}/${cosa}?${q}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  const r = await fetch(`${API}/aggregate?${q}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
   if (!r.ok) throw new Error(`Vercel ${r.status}`);
   return (await r.json()).data;
 }
@@ -48,13 +49,14 @@ export async function statistiche(token: string, giorni: number) {
   const perApp = await Promise.all(
     APP.map(async ({ nome, progetto }) => {
       try {
-        const [totale, pagine, dispositivi, provenienza] = await Promise.all([
-          leggi(token, "count", progetto, giorni) as Promise<{ visitors: number; pageviews: number }>,
-          leggi(token, "aggregate", progetto, giorni, "requestPath") as Promise<Riga[]>,
-          leggi(token, "aggregate", progetto, giorni, "deviceType") as Promise<Riga[]>,
-          leggi(token, "aggregate", progetto, giorni, "referrerHostname") as Promise<Riga[]>,
+        const [pagine, dispositivi, provenienza] = await Promise.all([
+          leggi(token, progetto, giorni, "requestPath") as Promise<Riga[]>,
+          leggi(token, progetto, giorni, "deviceType") as Promise<Riga[]>,
+          leggi(token, progetto, giorni, "referrerHostname") as Promise<Riga[]>,
         ]);
-        return { nome, visitatori: totale.visitors, pagine: totale.pageviews, piuViste: unisci([pagine], "requestPath"), dispositivi, provenienza, errore: false };
+        // Totali dai dispositivi: «count» di Vercel arrotonda alla mezzanotte e lascia fuori il giorno in corso.
+        const somma = (k: "visitors" | "pageviews") => dispositivi.reduce((t, r) => t + r[k], 0);
+        return { nome, visitatori: somma("visitors"), pagine: somma("pageviews"), piuViste: unisci([pagine], "requestPath"), dispositivi, provenienza, errore: false };
       } catch {
         return { nome, visitatori: 0, pagine: 0, piuViste: [], dispositivi: [], provenienza: [], errore: true };
       }
