@@ -63,6 +63,10 @@ export default async function Area() {
           <a className="font-semibold text-blu underline underline-offset-2" href="/gestione/persone">
             Gestisci l&apos;elenco delle persone
           </a>
+          {" · "}
+          <a className="font-semibold text-blu underline underline-offset-2" href="/gestione/statistiche">
+            Statistiche di visita
+          </a>
         </p>
       )}
 
