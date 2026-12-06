@@ -17,7 +17,7 @@ const MESSAGGI: Record<string, string> = {
   google_fallito:
     "L'accesso con Google non è riuscito. Riprova, oppure entra con il codice via email.",
   non_in_elenco:
-    "Questo account Google non è nell'elenco del Comitato. Se vuoi diventare arbitro, iscriviti a un corso dalla pagina «Diventa arbitro».",
+    "L'email di questo account Google non è quella che il Comitato ha in elenco. Se sei già arbitro, entra con il codice: scrivi qui sopra la tua email federale (@federugby.it). Se vuoi diventare arbitro, iscriviti a un corso dalla pagina «Diventa arbitro».",
 };
 
 export default async function PaginaAccesso({
