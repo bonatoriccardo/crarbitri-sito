@@ -4,9 +4,10 @@ import { SchedaNotizia } from "@/componenti/scheda-notizia";
 import { ultimiArticoli } from "@/lib/articoli";
 import { Evidenzia } from "@/componenti/evidenzia";
 import { RISULTATI_PUBBLICO, SEZIONI } from "@/lib/contenuti";
-import { testiSalvati, testo } from "@/lib/testi-sito";
+import { descrizione, testiSalvati, testo } from "@/lib/testi-sito";
 
 export const dynamic = "force-dynamic";
+export const generateMetadata = async () => ({ description: await descrizione("home-sotto") });
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
 const occhiello = "font-titoli text-sm font-bold uppercase tracking-[0.25em] text-oro-scuro";

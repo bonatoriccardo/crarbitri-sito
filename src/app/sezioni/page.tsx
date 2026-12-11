@@ -2,9 +2,9 @@ import { IconaPosta } from "@/componenti/icone";
 import { Intestazione } from "@/componenti/intestazione";
 import { Provvisorio } from "@/componenti/provvisorio";
 import { SEZIONI } from "@/lib/contenuti";
-import { salvato, testiSalvati, testo } from "@/lib/testi-sito";
+import { salvato, testiSalvati, testo, descrizione } from "@/lib/testi-sito";
 
-export const metadata = { title: "Sezioni" };
+export const generateMetadata = async () => ({ title: "Sezioni", description: await descrizione("sezioni-sotto") });
 
 export const dynamic = "force-dynamic";
 

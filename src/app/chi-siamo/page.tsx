@@ -2,9 +2,9 @@ import { IconaFreccia } from "@/componenti/icone";
 import { Intestazione } from "@/componenti/intestazione";
 import { CorpoArticolo } from "@/componenti/corpo-articolo";
 import { Provvisorio } from "@/componenti/provvisorio";
-import { salvato, testiSalvati, testo } from "@/lib/testi-sito";
+import { salvato, testiSalvati, testo, descrizione } from "@/lib/testi-sito";
 
-export const metadata = { title: "Chi siamo" };
+export const generateMetadata = async () => ({ title: "Chi siamo", description: await descrizione("chi-siamo-sotto", "chi-siamo") });
 
 export const dynamic = "force-dynamic";
 

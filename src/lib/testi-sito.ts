@@ -133,3 +133,12 @@ export const salvato = (t: Testi, chiave: string) => !!t[chiave]?.trim();
 
 // «Il rugby *si arbitra* qui» → pezzi alterni normale / in evidenza.
 export const pezzi = (s: string) => s.split("*").map((testo, i) => ({ testo, oro: i % 2 === 1 })).filter((p) => p.testo);
+
+// Frase per l'anteprima dei link (WhatsApp, Facebook): il primo testo non vuoto tra le
+// chiavi, senza asterischi, tagliato a fine parola. Vuoto: resta quella generale del sito.
+export const descrizione = async (...chiavi: string[]) => {
+  const t = await testiSalvati();
+  const s = chiavi.map((k) => testo(t, k).replaceAll("*", "").replace(/\s+/g, " ").trim()).find(Boolean);
+  if (!s) return undefined;
+  return s.length <= 200 ? s : s.slice(0, s.lastIndexOf(" ", 197)) + "…";
+};

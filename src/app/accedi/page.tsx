@@ -1,12 +1,25 @@
 import { redirect } from "next/navigation";
 import { Avviso } from "@/componenti/avviso";
 import { ModuloAccesso } from "./modulo-accesso";
+import { APP } from "@/lib/app-personali";
 import { DURATA_LINK } from "@/lib/auth";
 import { configServer } from "@/lib/config";
 import { ritornoSicuro } from "@/lib/ritorno";
 import { clientServer } from "@/lib/supabase/server";
 
-export const metadata = { title: "Accedi", robots: { index: false, follow: false } };
+const NASCOSTA = { index: false, follow: false };
+
+// Chi apre il link di un'app senza essere dentro arriva qui: l'anteprima su WhatsApp
+// parla dell'app (Quiz, Risultati...) e non di una generica pagina «Accedi».
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ ritorno?: string }> }) {
+  const ritorno = (await searchParams).ritorno;
+  const host = (u?: string) => { try { return u && new URL(u).host; } catch { return undefined; } };
+  const indirizzi = process.env as Record<string, string | undefined>;
+  const app = ritorno ? APP.find((a) => host(indirizzi[a.chiave]) === host(ritorno)) : undefined;
+  if (!app) return { title: "Accedi", robots: NASCOSTA };
+  const description = `${app.descrizione} Entra con l'account del Comitato: ti arriva un codice via email.`;
+  return { title: app.nome, description, robots: NASCOSTA, openGraph: { siteName: "Comitato Regionale Arbitri Rugby Veneto", locale: "it_IT", type: "website", title: `${app.nome} · Arbitri Rugby Veneto`, description, images: [{ url: `/anteprima/${app.slug}`, width: 1200, height: 630 }] } };
+}
 
 const MESSAGGI: Record<string, string> = {
   link_scaduto:
