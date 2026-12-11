@@ -2,9 +2,9 @@ import { IconaPosta, IconaPunto } from "@/componenti/icone";
 import { Intestazione } from "@/componenti/intestazione";
 import { CorpoArticolo } from "@/componenti/corpo-articolo";
 import { Provvisorio } from "@/componenti/provvisorio";
-import { salvato, testiSalvati, testo } from "@/lib/testi-sito";
+import { salvato, testiSalvati, testo, descrizione } from "@/lib/testi-sito";
 
-export const metadata = { title: "Contatti" };
+export const generateMetadata = async () => ({ title: "Contatti", description: await descrizione("contatti-sotto") });
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
 

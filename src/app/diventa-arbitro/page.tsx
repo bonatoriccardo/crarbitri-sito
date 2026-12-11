@@ -1,9 +1,9 @@
 import { IconaFreccia } from "@/componenti/icone";
 import { Intestazione } from "@/componenti/intestazione";
 import { Provvisorio } from "@/componenti/provvisorio";
-import { salvato, testiSalvati, testo } from "@/lib/testi-sito";
+import { salvato, testiSalvati, testo, descrizione } from "@/lib/testi-sito";
 
-export const metadata = { title: "Diventa arbitro" };
+export const generateMetadata = async () => ({ title: "Diventa arbitro", description: await descrizione("diventa-arbitro") });
 
 
 export const dynamic = "force-dynamic";

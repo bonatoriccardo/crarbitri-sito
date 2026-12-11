@@ -1,9 +1,9 @@
 import { Intestazione } from "@/componenti/intestazione";
 import { SchedaNotizia } from "@/componenti/scheda-notizia";
 import { ultimiArticoli } from "@/lib/articoli";
-import { testiSalvati, testo } from "@/lib/testi-sito";
+import { testiSalvati, testo, descrizione } from "@/lib/testi-sito";
 
-export const metadata = { title: "Notizie" };
+export const generateMetadata = async () => ({ title: "Notizie", description: await descrizione("notizie-sotto") });
 export const dynamic = "force-dynamic";
 
 export default async function Notizie() {

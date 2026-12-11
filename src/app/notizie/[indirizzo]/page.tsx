@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: a.titolo,
     description,
-    openGraph: { type: "article", title: a.titolo, description, publishedTime: a.pubblicato_il ?? undefined, images: a.foto ? [urlFoto(a.foto)] : ["/apple-icon.png"] },
+    openGraph: { type: "article", title: a.titolo, description, publishedTime: a.pubblicato_il ?? undefined, images: a.foto ? [urlFoto(a.foto)] : ["/opengraph-image"] },
   };
 }
 

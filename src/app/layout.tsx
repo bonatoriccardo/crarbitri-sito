@@ -13,10 +13,10 @@ import { Statistiche } from "@/componenti/statistiche";
 
 export const metadata: Metadata = {
   metadataBase: process.env.SITO_URL ? new URL(process.env.SITO_URL) : undefined,
-  title: "Comitato Regionale Arbitri Rugby Veneto",
+  title: { default: "Comitato Regionale Arbitri Rugby Veneto", template: "%s · Arbitri Rugby Veneto" },
   description: "Il Comitato Regionale Arbitri Rugby Veneto: notizie, attività, sezioni e contatti.",
-  // Anteprima quando si condivide un link (WhatsApp, Facebook...).
-  openGraph: { siteName: "Comitato Regionale Arbitri Rugby Veneto", locale: "it_IT", type: "website", images: ["/apple-icon.png"] },
+  // Anteprima quando si condivide un link (WhatsApp, Facebook...); l'immagine è opengraph-image.tsx.
+  openGraph: { siteName: "Comitato Regionale Arbitri Rugby Veneto", locale: "it_IT", type: "website" },
   // iPhone: nome sotto l'icona quando si aggiunge alla schermata Home.
   appleWebApp: { capable: true, title: "CRA Veneto" },
 };
