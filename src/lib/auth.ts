@@ -3,7 +3,7 @@ import "server-only";
 import { clientAdmin } from "@/lib/supabase/admin";
 import { EMAIL } from "@/lib/colori";
 import { configServer } from "@/lib/config";
-import { inviaEmail, impagina, bottone } from "@/lib/email";
+import { inviaEmail, impagina } from "@/lib/email";
 import { ritornoSicuro } from "@/lib/ritorno";
 
 /**
@@ -102,28 +102,30 @@ export async function inElenco(email: string, admin = clientAdmin()) {
 
 export async function inviaLinkAccesso(email: string, destinazione?: string) {
   const indirizzo = email.trim().toLowerCase();
-  const { url, codice } = await generaLinkAccesso(indirizzo, destinazione);
+  // Solo il codice, niente pulsante: la FIR chiede di non entrare mai da un
+  // link ricevuto per email (comunicazione anti-phishing, dicembre 2026), e
+  // un nostro link d'accesso abituerebbe a farlo. Il codice si digita nella
+  // pagina che la persona ha aperto da sé.
+  const { codice } = await generaLinkAccesso(indirizzo, destinazione);
+  const pagina = new URL(configServer().SITO_URL).host + "/accedi";
 
   await inviaEmail({
     a: indirizzo,
-    oggetto: "Il tuo accesso alle app del CRA Veneto",
+    oggetto: "Il tuo codice di accesso alle app del CRA Veneto",
     testo:
-      `Digita questo codice nella pagina di accesso:\n\n${codice}\n\n` +
-      `Oppure apri questo indirizzo:\n\n${url}\n\n` +
-      `Codice e link valgono ${DURATA_LINK} e si usano una volta sola.`,
+      `Digita questo codice nella pagina di accesso che hai aperto (${pagina}):\n\n${codice}\n\n` +
+      `Il codice vale ${DURATA_LINK} e si usa una volta sola. Non comunicarlo a nessuno: ` +
+      `il Comitato non te lo chiederà mai, né per email né per telefono.`,
     html: impagina(
-      "Accedi alle app del Comitato",
+      "Il tuo codice di accesso",
       `<p style="margin:0 0 8px;">Ciao, digita questo codice nella pagina di
-       accesso che hai aperto:</p>
+       accesso che hai aperto (<strong>${pagina}</strong>):</p>
        <p style="margin:0 0 20px;font-size:30px;font-weight:700;letter-spacing:6px;
                  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
                  color:${EMAIL.intestazione};">${codice}</p>
-       <p style="margin:0;">Oppure premi il pulsante: non serve nessuna password.</p>
-       ${bottone(url, "Entra")}
        <p style="margin:0;color:${EMAIL.testoTenue};font-size:13px;">
-         Codice e link valgono ${DURATA_LINK} e si usano una volta sola.
-         Se il pulsante non funziona, copia questo indirizzo nel browser:<br>
-         <span style="word-break:break-all;">${url}</span>
+         Il codice vale ${DURATA_LINK} e si usa una volta sola. Non comunicarlo
+         a nessuno: il Comitato non te lo chiederà mai, né per email né per telefono.
        </p>`,
     ),
   });
