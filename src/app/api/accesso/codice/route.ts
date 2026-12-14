@@ -53,8 +53,7 @@ export async function POST(richiesta: Request) {
     return NextResponse.json(
       {
         errore:
-          "Troppi tentativi. Aspetta un quarto d'ora, oppure apri il link " +
-          "che trovi nella stessa email.",
+          "Troppi tentativi. Aspetta un quarto d'ora e riprova, oppure chiedi un nuovo codice.",
       },
       { status: 429 },
     );

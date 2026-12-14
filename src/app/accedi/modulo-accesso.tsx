@@ -39,8 +39,8 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
         <Avviso tono="conferma" titolo="Controlla la posta">
           <p className="mt-1">
             Se <strong>{email}</strong> è nell&apos;elenco del Comitato, ti
-            abbiamo scritto. Nell&apos;email trovi un codice: digitalo qui sotto. In alternativa puoi premere il
-            pulsante nella stessa email. Codice e pulsante valgono {durata}.
+            abbiamo scritto. Nell&apos;email trovi un codice: digitalo qui sotto. Il codice
+            vale {durata}.
           </p>
           <p className="mt-2">
             L&apos;email può impiegare qualche minuto ad arrivare: se non la
