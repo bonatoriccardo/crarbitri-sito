@@ -59,7 +59,8 @@ export function impagina(titolo: string, corpo: string) {
         <td style="padding:0 32px 24px;font-size:12px;line-height:1.5;color:${EMAIL.testoTenue};">
           Messaggio automatico del sito del Comitato Regionale Arbitri del
           Veneto. Se non hai richiesto tu questa email,
-          puoi ignorarla.
+          puoi ignorarla. Il Comitato non ti chiederà mai password o codici:
+          accedi solo da crarbitrirugbyveneto.eu.
         </td>
       </tr>
     </table>
