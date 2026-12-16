@@ -2,6 +2,18 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Il vecchio indirizzo crarbitri-sito.vercel.app rimanda al nuovo (le pagine; /api resta per i lavori pianificati).
+  // Temporaneo (307) e non permanente: si può togliere senza che i browser lo ricordino.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "crarbitri-sito.vercel.app" }],
+        destination: "https://crarbitrirugbyveneto.eu/:path",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {
