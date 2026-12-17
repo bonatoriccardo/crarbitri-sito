@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Avviso } from "@/componenti/avviso";
 import { ModuloAccesso } from "./modulo-accesso";
 import { APP } from "@/lib/app-personali";
-import { DURATA_LINK } from "@/lib/auth";
+import { DURATA_CODICE } from "@/lib/auth";
 import { configServer } from "@/lib/config";
 import { ritornoSicuro } from "@/lib/ritorno";
 import { clientServer } from "@/lib/supabase/server";
@@ -22,10 +22,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 const MESSAGGI: Record<string, string> = {
-  link_scaduto:
-    `Il link non è più valido: vale ${DURATA_LINK} e può essere usato una sola volta. Richiedine uno nuovo.`,
-  link_incompleto:
-    "Il link sembra incompleto. Può succedere se il programma di posta lo ha spezzato: prova a richiederne uno nuovo.",
   google_annullato: "Accesso con Google interrotto. Puoi riprovare o usare il codice via email.",
   google_fallito:
     "L'accesso con Google non è riuscito. Riprova, oppure entra con il codice via email.",
@@ -68,7 +64,7 @@ export default async function PaginaAccesso({
         </div>
       )}
 
-      <ModuloAccesso ritorno={ritorno} durata={DURATA_LINK} />
+      <ModuloAccesso ritorno={ritorno} durata={DURATA_CODICE} />
     </main>
   );
 }
