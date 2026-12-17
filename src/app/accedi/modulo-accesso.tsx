@@ -20,7 +20,7 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
     const risposta = await chiamata("/api/accesso", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, ritorno }),
+      body: JSON.stringify({ email }),
     });
 
     if (!risposta.ok) {
