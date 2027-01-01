@@ -4,10 +4,9 @@ import { clientAdmin } from "@/lib/supabase/admin";
 import { EMAIL } from "@/lib/colori";
 import { configServer } from "@/lib/config";
 import { inviaEmail, impagina } from "@/lib/email";
-import { ritornoSicuro } from "@/lib/ritorno";
 
 /**
- * Quanto valgono il link e il codice d'accesso.
+ * Quanto vale il codice d'accesso.
  *
  * Erano 60 minuti, che e' la scelta giusta quando la posta arriva in pochi
  * secondi. Non lo e' piu': il 27 agosto 2026 un codice spedito alle 18:13 e'
@@ -31,24 +30,16 @@ import { ritornoSicuro } from "@/lib/ritorno";
  * questa costante scrive soltanto cio' che l'email promette a chi legge.
  * (Nel progetto di prova il pannello accetta al massimo 24 ore.)
  */
-export const DURATA_LINK = "24 ore"; // il massimo del pannello Supabase in prova; in produzione vale di più, 24 resta vero
+export const DURATA_CODICE = "24 ore"; // il massimo del pannello Supabase in prova; in produzione vale di più, 24 resta vero
 
 /**
- * Genera un link di accesso monouso.
- *
- * Il link non punta a Supabase ma al sito: l'utente vede un indirizzo
- * riconoscibile e non un dominio di servizio. La destinazione (dove andare
- * dopo l'accesso) passa dal filtro del ritorno sicuro: senza, il nostro link
- * servirebbe a mandare le persone su siti altrui.
+ * Genera il codice di accesso monouso (otto cifre) per un indirizzo.
+ * Supabase lo produce insieme a un link, che qui non si usa: la FIR chiede di
+ * non entrare mai da un link ricevuto per email.
  *
  * `admin` e' un parametro solo per poterlo sostituire nei test.
  */
-export async function generaLinkAccesso(
-  email: string,
-  destinazione?: string,
-  admin = clientAdmin(),
-) {
-  const conf = configServer();
+export async function generaCodiceAccesso(email: string, admin = clientAdmin()) {
   const indirizzo = email.trim().toLowerCase();
 
   // Se la persona non ha ancora un'utenza va creata: e' il primo accesso.
@@ -67,21 +58,12 @@ export async function generaLinkAccesso(
 
   if (risultato.error || !risultato.data.properties) {
     throw new Error(
-      `Non e' stato possibile generare il link di accesso: ${risultato.error?.message ?? "risposta vuota"}`,
+      `Non e' stato possibile generare il codice di accesso: ${risultato.error?.message ?? "risposta vuota"}`,
     );
   }
 
-  const { hashed_token, verification_type, email_otp } = risultato.data.properties;
-  const url = new URL("/auth/entra", conf.SITO_URL);
-  url.searchParams.set("token_hash", hashed_token);
-  url.searchParams.set("tipo", verification_type);
-  url.searchParams.set("destinazione", ritornoSicuro(destinazione ?? null, conf.SITO_URL));
-
-  // Il codice numerico serve a chi ha installato un'app sull'iPhone: il link
-  // aperto dalla posta finisce in Safari, che ha una memoria separata da
-  // quella dell'app. Il codice invece si digita dentro l'app, e la sessione
-  // nasce dove serve.
-  return { url: url.toString(), codice: email_otp, tipo: verification_type };
+  const { verification_type, email_otp } = risultato.data.properties;
+  return { codice: email_otp, tipo: verification_type };
 }
 
 /**
@@ -100,13 +82,13 @@ export async function inElenco(email: string, admin = clientAdmin()) {
   return Boolean(data && data.accesso !== "non_attivo");
 }
 
-export async function inviaLinkAccesso(email: string, destinazione?: string) {
+export async function inviaCodiceAccesso(email: string) {
   const indirizzo = email.trim().toLowerCase();
   // Solo il codice, niente pulsante: la FIR chiede di non entrare mai da un
   // link ricevuto per email (comunicazione anti-phishing, dicembre 2026), e
   // un nostro link d'accesso abituerebbe a farlo. Il codice si digita nella
   // pagina che la persona ha aperto da sé.
-  const { codice } = await generaLinkAccesso(indirizzo, destinazione);
+  const { codice } = await generaCodiceAccesso(indirizzo);
   const pagina = new URL(configServer().SITO_URL).host + "/accedi";
 
   await inviaEmail({
@@ -114,7 +96,7 @@ export async function inviaLinkAccesso(email: string, destinazione?: string) {
     oggetto: "Il tuo codice di accesso alle app del CRA Veneto",
     testo:
       `Digita questo codice nella pagina di accesso che hai aperto (${pagina}):\n\n${codice}\n\n` +
-      `Il codice vale ${DURATA_LINK} e si usa una volta sola. Non comunicarlo a nessuno: ` +
+      `Il codice vale ${DURATA_CODICE} e si usa una volta sola. Non comunicarlo a nessuno: ` +
       `il Comitato non te lo chiederà mai, né per email né per telefono.`,
     html: impagina(
       "Il tuo codice di accesso",
@@ -124,7 +106,7 @@ export async function inviaLinkAccesso(email: string, destinazione?: string) {
                  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
                  color:${EMAIL.intestazione};">${codice}</p>
        <p style="margin:0;color:${EMAIL.testoTenue};font-size:13px;">
-         Il codice vale ${DURATA_LINK} e si usa una volta sola. Non comunicarlo
+         Il codice vale ${DURATA_CODICE} e si usa una volta sola. Non comunicarlo
          a nessuno: il Comitato non te lo chiederà mai, né per email né per telefono.
        </p>`,
     ),

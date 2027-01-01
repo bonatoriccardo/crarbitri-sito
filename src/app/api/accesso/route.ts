@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { inElenco, inviaLinkAccesso } from "@/lib/auth";
-import { configServer } from "@/lib/config";
-import { ritornoSicuro } from "@/lib/ritorno";
+import { inElenco, inviaCodiceAccesso } from "@/lib/auth";
 
-const schema = z.object({ email: z.string().email(), ritorno: z.string().optional() });
+const schema = z.object({ email: z.string().email() });
 
 /**
  * Freno agli invii ripetuti. Vive in memoria, quindi vale per singola istanza:
@@ -51,7 +49,7 @@ export async function POST(richiesta: Request) {
 
   try {
     if (await inElenco(email)) {
-      await inviaLinkAccesso(email, ritornoSicuro(esito.data.ritorno ?? null, configServer().SITO_URL));
+      await inviaCodiceAccesso(email);
     } else {
       console.info("Codice non inviato: email fuori elenco o non attiva.");
     }

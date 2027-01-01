@@ -5,7 +5,7 @@ import { configServer } from "@/lib/config";
 import { recapito } from "@/lib/recapito";
 import { clientAdmin } from "@/lib/supabase/admin";
 
-export { impagina, bottone, testoSicuro } from "@/lib/email-modello";
+export { impagina, testoSicuro } from "@/lib/email-modello";
 
 // Il nome che il destinatario legge nell'elenco dei messaggi: poco spazio, al
 // telefono un nome lungo viene troncato.

@@ -10,7 +10,7 @@ Object.assign(process.env, {
   SMTP_USER: "posta@esempio.it",
   SMTP_PASSWORD: "x",
 });
-const { generaLinkAccesso, inElenco } = await import("./auth.ts");
+const { generaCodiceAccesso, inElenco } = await import("./auth.ts");
 
 // Client admin finto: risponde come Supabase a generateLink, senza rete.
 function adminFinto(esiti: Array<{ error: unknown }> = [{ error: null }]) {
@@ -36,29 +36,16 @@ function adminFinto(esiti: Array<{ error: unknown }> = [{ error: null }]) {
   return { admin: admin as never, chiamate };
 }
 
-test("il link punta a /auth/entra sul sito, con destinazione ammessa", async () => {
+test("il codice arriva da Supabase, per l'indirizzo in minuscolo", async () => {
   const { admin, chiamate } = adminFinto();
-  const r = await generaLinkAccesso("Mario@Esempio.it", "https://quiz.crarbitrirugbyveneto.eu/", admin);
-  const url = new URL(r.url);
-  assert.equal(url.origin + url.pathname, "https://crarbitrirugbyveneto.eu/auth/entra");
-  assert.equal(url.searchParams.get("destinazione"), "https://quiz.crarbitrirugbyveneto.eu/");
-  assert.equal(url.searchParams.get("token_hash"), "h123");
-  assert.equal(url.searchParams.get("tipo"), "magiclink");
+  const r = await generaCodiceAccesso("Mario@Esempio.it", admin);
+  assert.deepEqual(r, { codice: "12345678", tipo: "magiclink" });
   assert.equal(chiamate[0]?.email, "mario@esempio.it");
-  assert.equal(r.codice, "12345678");
 });
 
-test("destinazione esterna: si torna a «le mie app»", async () => {
-  const { admin } = adminFinto();
-  for (const d of ["https://evil.example/", "//evil.example", undefined]) {
-    const r = await generaLinkAccesso("a@b.it", d, admin);
-    assert.equal(new URL(r.url).searchParams.get("destinazione"), "https://crarbitrirugbyveneto.eu/area");
-  }
-});
-
-test("persona senza utenza: ripiega sul link di iscrizione", async () => {
+test("persona senza utenza: ripiega sull'iscrizione", async () => {
   const { admin, chiamate } = adminFinto([{ error: "non trovato" }, { error: null }]);
-  const r = await generaLinkAccesso("nuova@b.it", undefined, admin);
+  const r = await generaCodiceAccesso("nuova@b.it", admin);
   assert.deepEqual(chiamate.map((c) => c.type), ["magiclink", "signup"]);
   assert.equal(r.tipo, "signup");
 });

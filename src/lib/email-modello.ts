@@ -67,11 +67,3 @@ export function impagina(titolo: string, corpo: string) {
   </body>
 </html>`;
 }
-
-export function bottone(url: string, etichetta: string) {
-  return `<table role="presentation" style="margin:24px 0;">
-    <tr><td style="background:${EMAIL.pulsante};border-radius:8px;">
-      <a href="${testoSicuro(url)}" style="display:inline-block;padding:13px 26px;color:${EMAIL.fondoRiquadro};text-decoration:none;font-weight:600;font-size:15px;">${etichetta}</a>
-    </td></tr>
-  </table>`;
-}

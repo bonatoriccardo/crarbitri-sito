@@ -17,7 +17,6 @@ export const MARCHIO = {
 /** Usati nelle email, dove il foglio di stile non arriva. */
 export const EMAIL = {
   intestazione: MARCHIO[800],
-  pulsante: MARCHIO[800],
   testo: "#18181b",
   testoTenue: "#71717a",
   bordo: "#e4e4e7",
