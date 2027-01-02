@@ -1,10 +1,19 @@
+import { notFound } from "next/navigation";
+import { corsiSospesi } from "@/lib/sospensione";
 
-export const metadata = { title: "Informativa privacy" };
+// Mentre Corsi è sospeso la pagina non si vede (Riccardo, 2 gennaio 2027): dynamic perché l'interruttore si legge a ogni visita.
+export const dynamic = "force-dynamic";
+
+export const generateMetadata = () => {
+  if (corsiSospesi()) notFound();
+  return { title: "Informativa privacy" };
+};
 
 const DPO = "dpo@federugby.it";
 
 // Adattata da quella di Corsi; approvata da Riccardo il 2 dicembre 2026 (sezione «Cosa pubblica questo sito» il 3 dicembre).
 export default function Privacy() {
+  if (corsiSospesi()) notFound();
   const contatto = process.env.CONTATTO_EMAIL; // come /contatti: configServer() fallisce senza le variabili della posta
   const sezioni: { titolo: string; testo: string[] }[] = [
     {
