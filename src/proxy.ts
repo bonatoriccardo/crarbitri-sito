@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { daScollegare } from "@/lib/sospensione";
 
 /**
  * La politica di sicurezza dei contenuti: dice al browser da dove può
@@ -65,7 +66,9 @@ export default async function proxy(richiesta: NextRequest) {
   );
 
   // Va chiamato: rinnova la sessione scaduta e riscrive i cookie.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  // Chiude la sessione su tutti i dispositivi e toglie i cookie: la pagina lo tratta da esterno.
+  if (daScollegare(data?.claims)) await supabase.auth.signOut();
 
   risposta.headers.set("Content-Security-Policy", politica);
   return risposta;
