@@ -32,7 +32,7 @@ export async function PiePagina() {
             <li><a className={link} href={RISULTATI_PUBBLICO}>Risultati e designazioni</a></li>
             {!corsiSospesi() && <li><a className={link} href="/diventa-arbitro">Diventa arbitro</a></li>}
             <li><a className={link} href="/contatti">Contatti</a></li>
-            <li><a className={link} href="/privacy">Informativa privacy</a></li>
+            {!corsiSospesi() && <li><a className={link} href="/privacy">Informativa privacy</a></li>}
           </ul>
         </div>
       </div>
