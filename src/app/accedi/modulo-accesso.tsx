@@ -7,7 +7,7 @@ import { chiamata } from "@/lib/rete";
 
 type Stato = "compilazione" | "invio" | "inviato";
 
-export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: string }) {
+export function ModuloAccesso({ ritorno, durata, invitoCorsi }: { ritorno: string; durata: string; invitoCorsi: boolean }) {
   const [email, setEmail] = useState("");
   const [stato, setStato] = useState<Stato>("compilazione");
   const [errore, setErrore] = useState<string | null>(null);
@@ -46,10 +46,12 @@ export function ModuloAccesso({ ritorno, durata }: { ritorno: string; durata: st
             L&apos;email può impiegare qualche minuto ad arrivare: se non la
             vedi, guarda anche nella cartella dello spam.
           </p>
-          <p className="mt-2">
-            Non sei ancora nell&apos;elenco? Per diventare arbitro iscriviti a
-            un corso: <a href="/diventa-arbitro" className="underline">scopri come</a>.
-          </p>
+          {invitoCorsi && (
+            <p className="mt-2">
+              Non sei ancora nell&apos;elenco? Per diventare arbitro iscriviti a
+              un corso: <a href="/diventa-arbitro" className="underline">scopri come</a>.
+            </p>
+          )}
         </Avviso>
 
         <ModuloCodice

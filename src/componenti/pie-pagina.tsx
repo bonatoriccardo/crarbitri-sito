@@ -1,5 +1,6 @@
 import { Marchio } from "@/componenti/marchio";
 import { RISULTATI_PUBBLICO, SEZIONI } from "@/lib/contenuti";
+import { corsiSospesi } from "@/lib/sospensione";
 import { testiSalvati, testo } from "@/lib/testi-sito";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro";
@@ -29,7 +30,7 @@ export async function PiePagina() {
           <p className={titolo}>Utili</p>
           <ul className="mt-2 grid">
             <li><a className={link} href={RISULTATI_PUBBLICO}>Risultati e designazioni</a></li>
-            <li><a className={link} href="/diventa-arbitro">Diventa arbitro</a></li>
+            {!corsiSospesi() && <li><a className={link} href="/diventa-arbitro">Diventa arbitro</a></li>}
             <li><a className={link} href="/contatti">Contatti</a></li>
             <li><a className={link} href="/privacy">Informativa privacy</a></li>
           </ul>

@@ -1,14 +1,20 @@
+import { notFound } from "next/navigation";
 import { IconaFreccia } from "@/componenti/icone";
 import { Intestazione } from "@/componenti/intestazione";
 import { Provvisorio } from "@/componenti/provvisorio";
+import { corsiSospesi } from "@/lib/sospensione";
 import { salvato, testiSalvati, testo, descrizione } from "@/lib/testi-sito";
 
-export const generateMetadata = async () => ({ title: "Diventa arbitro", description: await descrizione("diventa-arbitro") });
+export const generateMetadata = async () => {
+  if (corsiSospesi()) notFound();
+  return { title: "Diventa arbitro", description: await descrizione("diventa-arbitro") };
+};
 
 
 export const dynamic = "force-dynamic";
 
 export default async function DiventaArbitro() {
+  if (corsiSospesi()) notFound();
   const t = await testiSalvati();
   // Letta direttamente: configServer() fallisce se mancano le variabili della posta, e questa pagina è pubblica.
   const corsi = process.env.CORSI_URL;

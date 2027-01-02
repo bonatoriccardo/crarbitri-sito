@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { SEZIONI } from "@/lib/contenuti";
+import { senzaCorsi } from "@/lib/sospensione";
 
 // Testi del sito modificabili dalla redazione. «predefinito» è il testo che il sito
 // mostra finché la redazione non ne salva uno. Nei titoli, il testo *tra asterischi* va in oro.
@@ -128,7 +129,7 @@ export const testiSalvati = cache(async (): Promise<Testi> => {
 });
 
 // Il testo salvato se c'è, altrimenti quello provvisorio.
-export const testo = (t: Testi, chiave: string) => t[chiave]?.trim() || PREDEFINITI[chiave] || "";
+export const testo = (t: Testi, chiave: string) => senzaCorsi(t[chiave]?.trim() || PREDEFINITI[chiave] || "");
 export const salvato = (t: Testi, chiave: string) => !!t[chiave]?.trim();
 
 // «Il rugby *si arbitra* qui» → pezzi alterni normale / in evidenza.

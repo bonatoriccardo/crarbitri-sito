@@ -1,3 +1,5 @@
+import { senzaCorsi } from "@/lib/sospensione";
+
 export * from "@/lib/testo-articolo";
 
 export type Articolo = {
@@ -38,7 +40,7 @@ export async function articoloDa(indirizzo: string): Promise<Articolo | null> {
       .eq("indirizzo", indirizzo)
       .eq("stato", "pubblicato")
       .maybeSingle();
-    return error ? null : (data as Articolo | null);
+    return error || !data ? null : { ...(data as Articolo), testo: senzaCorsi(data.testo) };
   } catch {
     return null;
   }
