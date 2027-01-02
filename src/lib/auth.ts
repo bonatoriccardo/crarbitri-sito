@@ -3,6 +3,7 @@ import "server-only";
 import { clientAdmin } from "@/lib/supabase/admin";
 import { EMAIL } from "@/lib/colori";
 import { configServer } from "@/lib/config";
+import { aspirantiEsclusi } from "@/lib/sospensione";
 import { inviaEmail, impagina } from "@/lib/email";
 
 /**
@@ -70,7 +71,8 @@ export async function generaCodiceAccesso(email: string, admin = clientAdmin()) 
  * Il codice parte solo per chi è nell'elenco e non è «non attivo»
  * (decisione di Riccardo, 3 dicembre 2026): i nuovi entrano iscrivendosi da
  * Corsi, che crea la loro scheda. Senza questo filtro chiunque poteva far
- * creare account e spedire email a indirizzi a caso.
+ * creare account e spedire email a indirizzi a caso. Con Corsi sospeso restano
+ * fuori anche gli aspiranti.
  */
 export async function inElenco(email: string, admin = clientAdmin()) {
   const { data, error } = await admin
@@ -79,6 +81,7 @@ export async function inElenco(email: string, admin = clientAdmin()) {
     .eq("email", email.trim().toLowerCase())
     .maybeSingle();
   if (error) throw new Error(`Lettura dell'elenco non riuscita: ${error.message}`);
+  if (data?.accesso === "aspirante" && aspirantiEsclusi()) return false;
   return Boolean(data && data.accesso !== "non_attivo");
 }
 

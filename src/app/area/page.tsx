@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { appPerAccesso, type Accesso } from "@/lib/app-personali";
 import { configServer } from "@/lib/config";
+import { corsiVisibile } from "@/lib/sospensione";
 import { clientServer } from "@/lib/supabase/server";
 
 export const metadata = { title: "Le mie app", robots: { index: false, follow: false } };
@@ -15,7 +16,10 @@ export default async function Area() {
 
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims as { nome?: string; accesso?: Accesso } | undefined;
-  const app = appPerAccesso(claims?.accesso ?? null);
+  const app = appPerAccesso(claims?.accesso ?? null, {
+    ...conf,
+    CORSI_URL: corsiVisibile(utente.user.id) ? conf.CORSI_URL : undefined,
+  });
   const [{ data: redattore }, { data: ruolo }] = await Promise.all([supabase.rpc("sono_redattore"), supabase.rpc("ruolo_corrente")]);
 
   return (
