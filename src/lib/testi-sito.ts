@@ -108,7 +108,7 @@ export const GRUPPI_TESTI: { titolo: string; voci: VoceTesto[] }[] = [
   })),
   {
     titolo: "Piè di pagina",
-    voci: [v("piede", "Frase sotto lo stemma", "Formiamo, designiamo e accompagniamo gli arbitri di rugby del Veneto.", 2)],
+    voci: [v("piede", "Frase sotto il nome del Comitato", "Formiamo, designiamo e accompagniamo gli arbitri di rugby del Veneto.", 2)],
   },
 ];
 
