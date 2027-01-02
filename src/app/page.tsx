@@ -4,6 +4,7 @@ import { SchedaNotizia } from "@/componenti/scheda-notizia";
 import { ultimiArticoli } from "@/lib/articoli";
 import { Evidenzia } from "@/componenti/evidenzia";
 import { RISULTATI_PUBBLICO, SEZIONI } from "@/lib/contenuti";
+import { corsiSospesi } from "@/lib/sospensione";
 import { descrizione, testiSalvati, testo } from "@/lib/testi-sito";
 
 export const dynamic = "force-dynamic";
@@ -31,9 +32,11 @@ export default async function Home() {
             {x("sotto")}
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="/diventa-arbitro" className={`${bottone} bg-oro text-blu-notte hover:bg-oro-chiaro`}>
-              {x("bottone-diventa")} <IconaFreccia />
-            </a>
+            {!corsiSospesi() && (
+              <a href="/diventa-arbitro" className={`${bottone} bg-oro text-blu-notte hover:bg-oro-chiaro`}>
+                {x("bottone-diventa")} <IconaFreccia />
+              </a>
+            )}
             <a href={RISULTATI_PUBBLICO} className={`${bottone} border-2 border-white/60 text-white hover:border-white hover:bg-white/10`}>
               {x("bottone-risultati")} <IconaEsterna className="size-5" />
             </a>
@@ -108,19 +111,21 @@ export default async function Home() {
         </ul>
       </section>
 
-      <section aria-labelledby="diventa" className="campo text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-4 py-16">
-          <div className="max-w-2xl">
-            <h2 id="diventa" className="font-titoli text-4xl font-extrabold uppercase italic leading-none sm:text-5xl">
-              <Evidenzia testo={x("diventa-titolo")} />
-            </h2>
-            <p className="mt-3 text-lg text-white/80">{x("diventa-testo")}</p>
+      {!corsiSospesi() && (
+        <section aria-labelledby="diventa" className="campo text-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-4 py-16">
+            <div className="max-w-2xl">
+              <h2 id="diventa" className="font-titoli text-4xl font-extrabold uppercase italic leading-none sm:text-5xl">
+                <Evidenzia testo={x("diventa-titolo")} />
+              </h2>
+              <p className="mt-3 text-lg text-white/80">{x("diventa-testo")}</p>
+            </div>
+            <a href="/diventa-arbitro" className={`${bottone} bg-oro text-blu-notte hover:bg-oro-chiaro`}>
+              {x("diventa-bottone")} <IconaFreccia />
+            </a>
           </div>
-          <a href="/diventa-arbitro" className={`${bottone} bg-oro text-blu-notte hover:bg-oro-chiaro`}>
-            {x("diventa-bottone")} <IconaFreccia />
-          </a>
-        </div>
-      </section>
+        </section>
+      )}
     </main>
   );
 }

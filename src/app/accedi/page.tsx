@@ -5,6 +5,7 @@ import { APP } from "@/lib/app-personali";
 import { DURATA_CODICE } from "@/lib/auth";
 import { configServer } from "@/lib/config";
 import { ritornoSicuro } from "@/lib/ritorno";
+import { corsiSospesi } from "@/lib/sospensione";
 import { clientServer } from "@/lib/supabase/server";
 
 const NASCOSTA = { index: false, follow: false };
@@ -16,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const host = (u?: string) => { try { return u && new URL(u).host; } catch { return undefined; } };
   const indirizzi = process.env as Record<string, string | undefined>;
   const app = ritorno ? APP.find((a) => host(indirizzi[a.chiave]) === host(ritorno)) : undefined;
-  if (!app) return { title: "Accedi", robots: NASCOSTA };
+  if (!app || (app.slug === "corsi" && corsiSospesi())) return { title: "Accedi", robots: NASCOSTA };
   const description = `${app.descrizione} Entra con l'account del Comitato: ti arriva un codice via email.`;
   return { title: app.nome, description, robots: NASCOSTA, openGraph: { siteName: "Comitato Regionale Arbitri Rugby Veneto", locale: "it_IT", type: "website", title: `${app.nome} · Arbitri Rugby Veneto`, description, images: [{ url: `/anteprima/${app.slug}`, width: 1200, height: 630 }] } };
 }
@@ -26,7 +27,7 @@ const MESSAGGI: Record<string, string> = {
   google_fallito:
     "L'accesso con Google non è riuscito. Riprova, oppure entra con il codice via email.",
   non_in_elenco:
-    "L'email di questo account Google non è quella che il Comitato ha in elenco. Se sei già arbitro, entra con il codice: scrivi qui sopra la tua email federale (@federugby.it). Se vuoi diventare arbitro, iscriviti a un corso dalla pagina «Diventa arbitro».",
+    "L'email di questo account Google non è quella che il Comitato ha in elenco. Se sei già arbitro, entra con il codice: scrivi qui sopra la tua email federale (@federugby.it).",
 };
 
 export default async function PaginaAccesso({
@@ -47,7 +48,8 @@ export default async function PaginaAccesso({
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect(ritorno);
 
-  const avviso = parametri.errore ? MESSAGGI[parametri.errore] : undefined;
+  const invito = parametri.errore === "non_in_elenco" && !corsiSospesi() ? " Se vuoi diventare arbitro, iscriviti a un corso dalla pagina «Diventa arbitro»." : "";
+  const avviso = parametri.errore && MESSAGGI[parametri.errore] ? MESSAGGI[parametri.errore] + invito : undefined;
 
   return (
     <main className="mx-auto max-w-md px-4 py-12">
@@ -64,7 +66,7 @@ export default async function PaginaAccesso({
         </div>
       )}
 
-      <ModuloAccesso ritorno={ritorno} durata={DURATA_CODICE} />
+      <ModuloAccesso ritorno={ritorno} durata={DURATA_CODICE} invitoCorsi={!corsiSospesi()} />
     </main>
   );
 }

@@ -3,7 +3,7 @@ import "server-only";
 import { clientAdmin } from "@/lib/supabase/admin";
 import { EMAIL } from "@/lib/colori";
 import { configServer } from "@/lib/config";
-import { aspirantiEsclusi } from "@/lib/sospensione";
+import { corsiSospesi } from "@/lib/sospensione";
 import { inviaEmail, impagina } from "@/lib/email";
 
 /**
@@ -81,7 +81,7 @@ export async function inElenco(email: string, admin = clientAdmin()) {
     .eq("email", email.trim().toLowerCase())
     .maybeSingle();
   if (error) throw new Error(`Lettura dell'elenco non riuscita: ${error.message}`);
-  if (data?.accesso === "aspirante" && aspirantiEsclusi()) return false;
+  if (data?.accesso === "aspirante" && corsiSospesi()) return false;
   return Boolean(data && data.accesso !== "non_attivo");
 }
 
