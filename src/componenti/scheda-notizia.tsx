@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconaFischietto } from "@/componenti/icone";
 import { dataArticolo, urlFoto, type Articolo } from "@/lib/articoli";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oro";
@@ -10,7 +11,7 @@ export function SchedaNotizia({ a, grande = false, Titolo = "h3" }: { a: Pick<Ar
         {a.foto ? (
           <img src={urlFoto(a.foto)} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
         ) : (
-          <div aria-hidden="true" className="campo grid size-full place-items-center"><img src="/stemma-fir.svg" alt="" className="h-1/2 w-auto opacity-30" /></div>
+          <div aria-hidden="true" className="campo grid size-full place-items-center"><IconaFischietto className="size-20 text-oro-chiaro opacity-40" /></div>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 border-t-4 border-oro p-5">

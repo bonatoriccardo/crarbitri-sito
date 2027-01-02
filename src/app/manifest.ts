@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 // Rende il sito installabile sul telefono («Aggiungi alla schermata Home»):
-// si apre a tutto schermo con lo stemma, come Quiz e Corsi.
+// si apre a tutto schermo, con un'icona propria senza stemma FIR.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Comitato Regionale Arbitri Rugby Veneto",
